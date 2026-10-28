@@ -65,13 +65,15 @@ export const PromptDock: React.FC<PromptDockProps> = ({
           >
             {sourceWordCount > 0 ? (
               <>
-                <ShieldCheck size={13} style={{ color: 'var(--accent-emerald)' }} />
-                <span>Grounded ({sourceWordCount} words)</span>
+                <ShieldCheck size={13} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
+                <span className="hide-on-mobile">Grounded ({sourceWordCount} words)</span>
+                <span className="show-on-mobile">{sourceWordCount}w Grounded</span>
               </>
             ) : (
               <>
-                <AlertCircle size={13} style={{ color: 'var(--accent-amber)' }} />
-                <span>+ Attach Source Material</span>
+                <AlertCircle size={13} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
+                <span className="hide-on-mobile">+ Attach Source Material</span>
+                <span className="show-on-mobile">+ Source</span>
               </>
             )}
           </button>
@@ -82,9 +84,12 @@ export const PromptDock: React.FC<PromptDockProps> = ({
             onClick={onToggleConfig}
             title="Adjust content type, tone, and audience"
           >
-            <Sliders size={13} />
-            <span>
+            <Sliders size={13} style={{ flexShrink: 0 }} />
+            <span className="hide-on-mobile">
               {config.contentType.replace('_', ' ').toUpperCase()} • {config.tone.split(' ')[0]}
+            </span>
+            <span className="show-on-mobile">
+              {config.contentType.replace('_', ' ').toUpperCase()}
             </span>
           </button>
         </div>
@@ -94,7 +99,7 @@ export const PromptDock: React.FC<PromptDockProps> = ({
           ref={textareaRef}
           className="prompt-textarea"
           rows={1}
-          placeholder="Ask ShortContent AI to write a short blog, LinkedIn post, product description..."
+          placeholder="Ask to write a short blog, post, caption, or say hi..."
           value={prompt}
           onChange={e => onChangePrompt(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -109,7 +114,10 @@ export const PromptDock: React.FC<PromptDockProps> = ({
                 ✓ Strict factual adherence enabled
               </span>
             ) : (
-              <span>Provide source material above to prevent hallucinations</span>
+              <>
+                <span className="hide-on-mobile">Provide source material above to prevent hallucinations</span>
+                <span className="show-on-mobile">Attach source to ground facts</span>
+              </>
             )}
           </div>
 

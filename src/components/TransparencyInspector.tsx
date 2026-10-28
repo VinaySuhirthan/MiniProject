@@ -24,7 +24,7 @@ export const TransparencyInspector: React.FC<TransparencyInspectorProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  if (!transparency && !metrics && !rawAnalysis) return null;
+  if (!transparency && !rawAnalysis) return null;
 
   const groundingStatus = transparency?.groundingStatus || 'Partially Grounded / Hybrid';
   const isStrictlyGrounded = groundingStatus.toLowerCase().includes('strict');

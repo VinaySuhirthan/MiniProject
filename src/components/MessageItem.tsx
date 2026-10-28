@@ -142,18 +142,21 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
                 <button className="action-pill-btn" onClick={handleExportTxt} title="Export to plain text (.txt)">
                   <Download size={13} />
-                  <span>Export TXT</span>
+                  <span className="hide-on-mobile">Export TXT</span>
+                  <span className="show-on-mobile">TXT</span>
                 </button>
 
                 <button className="action-pill-btn" onClick={handleExportMarkdown} title="Export to Markdown (.md)">
                   <FileDown size={13} />
-                  <span>Export MD</span>
+                  <span className="hide-on-mobile">Export MD</span>
+                  <span className="show-on-mobile">MD</span>
                 </button>
 
                 {onRegenerate && (
                   <button className="action-pill-btn" onClick={onRegenerate} title="Regenerate with same settings">
                     <RefreshCw size={13} />
-                    <span>Regenerate</span>
+                    <span className="hide-on-mobile">Regenerate</span>
+                    <span className="show-on-mobile">Retry</span>
                   </button>
                 )}
               </div>

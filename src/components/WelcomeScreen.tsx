@@ -1,12 +1,7 @@
-import React from 'react';
 import { 
   Sparkles, 
-  ShieldCheck, 
-  Zap, 
-  Layers, 
-  CheckCircle2,
-  FileText,
-  CornerDownRight
+  FileText, 
+  CornerDownRight 
 } from 'lucide-react';
 
 interface WelcomeScreenProps {
@@ -32,25 +27,6 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         ShortContent AI is tuned specifically for <strong>GLM-5.3 Flash</strong> on NVIDIA NIM. Generate captivating short blogs, LinkedIn insights, product updates, and social threads with articulate human cadence while strictly anchoring every factual claim in your source notes.
       </p>
 
-      {/* Feature Highlights */}
-      <div style={{ display: 'flex', gap: '1.25rem', marginBottom: '2.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-          <CheckCircle2 size={16} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Rhythmic sentence cadence</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-          <ShieldCheck size={16} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Strict source-grounded facts</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-          <Zap size={16} style={{ color: 'var(--accent-emerald)' }} />
-          <span>GLM-5.3 Flash low latency</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-          <Layers size={16} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Transparent claim inspection</span>
-        </div>
-      </div>
 
       {/* Clean Quick-Start Action Box */}
       <div style={{

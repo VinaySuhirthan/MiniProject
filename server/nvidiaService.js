@@ -277,6 +277,36 @@ async function runAcademicSandboxDemo({
   onDone,
   notice = 'Research Evaluation Sandbox'
 }) {
+  const isGreeting = systemPrompt.includes('STRICT RULES FOR GREETINGS') || 
+    /^(hi+|hello+|hey+|hiya+|howdy|yo+|sup+|wassup|what's\s*up|whats\s*up|help|who\s*are\s*you|what\s*can\s*you\s*do|good\s*(morning|afternoon|evening))/i.test(userContent.trim());
+
+  if (isGreeting) {
+    const greetingText = `Hey! What are we drafting today?
+
+I can help you write punchy short blogs, LinkedIn insights, Twitter/X threads, or product descriptions with zero hallucinations and authentic human cadence. 
+
+If you have specific research notes or data you want strictly anchored, attach them with **+ Attach Source Material** and I'll ground every single claim. What's on your mind?`;
+
+    const words = greetingText.split(' ');
+    let accumulated = '';
+    const firstTokenTime = Date.now() + 60;
+
+    for (let i = 0; i < words.length; i++) {
+      const chunk = (i === 0 ? '' : ' ') + words[i];
+      accumulated += chunk;
+      onChunk(chunk);
+      await new Promise(r => setTimeout(r, 14));
+    }
+
+    onDone({
+      fullText: accumulated,
+      firstTokenTime,
+      model: 'z-ai/glm-5.3-flash',
+      provider: 'GLM-5.3 Flash (Conversational)'
+    });
+    return;
+  }
+
   const isSourcePresent = userContent.includes('=== SOURCE MATERIAL (GROUNDING CONTEXT) ===');
   
   // Extract user request topic

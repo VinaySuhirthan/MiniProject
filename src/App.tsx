@@ -66,8 +66,10 @@ export const App: React.FC = () => {
     return localStorage.getItem(STORAGE_KEYS.SOURCE) || '';
   });
 
-  // UI Drawer & Modal states
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // UI Drawer & Modal states (default to closed on mobile viewports)
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    return typeof window !== 'undefined' ? window.innerWidth > 768 : true;
+  });
   const [configOpen, setConfigOpen] = useState(false);
   const [sourceModalOpen, setSourceModalOpen] = useState(false);
 
@@ -161,6 +163,13 @@ export const App: React.FC = () => {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
 
+  const handleSelectConversation = (id: string) => {
+    setActiveConvId(id);
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
+  };
+
   const handleNewConversation = () => {
     const newId = 'conv-' + Date.now();
     const newConv: Conversation = {
@@ -173,6 +182,9 @@ export const App: React.FC = () => {
     setConversations(prev => [newConv, ...prev]);
     setActiveConvId(newId);
     setPrompt('');
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
   };
 
   const handleDeleteConversation = (id: string) => {
@@ -501,7 +513,7 @@ export const App: React.FC = () => {
       <Sidebar
         conversations={conversations}
         activeConversationId={activeConvId}
-        onSelectConversation={setActiveConvId}
+        onSelectConversation={handleSelectConversation}
         onNewConversation={handleNewConversation}
         onDeleteConversation={handleDeleteConversation}
         onRenameConversation={handleRenameConversation}
@@ -512,6 +524,15 @@ export const App: React.FC = () => {
         activeModel={ACTIVE_MODEL}
         isNvidiaConfigured={Boolean(backendStatus?.isConfigured)}
       />
+
+      {/* Mobile Drawer Backdrop */}
+      {sidebarOpen && (
+        <div 
+          className="sidebar-mobile-backdrop" 
+          onClick={() => setSidebarOpen(false)}
+          title="Click to close sidebar"
+        />
+      )}
 
       {/* Main Workspace */}
       <main className="workspace">

@@ -52,6 +52,41 @@ export const LENGTH_PRESETS = {
 };
 
 /**
+ * Detect whether the user prompt is a casual greeting / conversational question
+ * or an explicit content generation request.
+ */
+export function detectPromptIntent(prompt = '', hasSource = false) {
+  if (hasSource) return 'content_generation';
+  const clean = prompt.trim().toLowerCase();
+  if (!clean) return 'greeting';
+
+  // Explicit conversational greetings
+  const greetingRegex = /^(hi+|hello+|hey+|hiya+|howdy|yo+|sup+|wassup|what's\s*up|whats\s*up|greetings|good\s*(morning|afternoon|evening|day))(\s+(there|bro|mate|friend|bot|assistant|shortcontent))?[\s!?,.]*$/i;
+  if (greetingRegex.test(clean)) return 'greeting';
+
+  // Conversational questions about identity or capability
+  const conversationalRegex = /^(who\s*are\s*you|what\s*(can|do)\s*you\s*do|help|how\s*(does\s*this|do\s*you)\s*work|what\s*is\s*this|can\s*you\s*help\s*me|tell\s*me\s*about\s*yourself|what's\s*good)[\s!?,.]*$/i;
+  if (conversationalRegex.test(clean)) return 'conversational';
+
+  // Short acknowledgments
+  const ackRegex = /^(ok|okay|cool|nice|thanks|thank\s*you|great|awesome|understood|got\s*it|sure)[\s!?,.]*$/i;
+  if (ackRegex.test(clean)) return 'greeting';
+
+  // Explicit content generation keywords
+  const generationActionKeywords = /\b(write|generate|draft|compose|create|make|craft|rewrite|summarize|blog|post|article|caption|thread|tweet|essay|story|copy|newsletter|headline)\b/i;
+  if (generationActionKeywords.test(clean)) return 'content_generation';
+
+  // Very short query without generation verbs (e.g. "hey", "yo")
+  if (clean.split(/\s+/).length <= 2 && !clean.includes(' ')) {
+    if (['hi', 'hello', 'hey', 'sup', 'yo', 'test', 'help'].includes(clean)) {
+      return 'greeting';
+    }
+  }
+
+  return 'content_generation';
+}
+
+/**
  * Builds the comprehensive prompt for NVIDIA NIM / SLMs
  */
 export function buildPrompt({
@@ -67,20 +102,52 @@ export function buildPrompt({
   groundingStrictness = 'strict', // 'strict' | 'hybrid' | 'creative'
   revisionInstruction = ''
 }) {
+  const hasSource = Boolean(sourceMaterial && sourceMaterial.trim().length > 0);
+  const intent = detectPromptIntent(userPrompt, hasSource);
+
+  // CONVERSATIONAL / GREETING INTENT ROUTE
+  if (intent === 'greeting' || intent === 'conversational') {
+    const systemPrompt = `You are ShortContent AI, an authentic, sharp, and friendly writing assistant powered by GLM-5.3 Flash on NVIDIA NIM.
+The user is speaking to you conversationally with a greeting or casual question.
+Reply warmly, casually, and concisely (1 to 3 short sentences max) like an articulate human writing partner.
+Acknowledge them and directly ask what they would like to write today (for example: "Hey! What are we drafting today? I can help you write punchy short blogs, LinkedIn posts, viral threads, or product copy. Drop your topic or attach your source notes and let's get writing!").
+
+STRICT RULES FOR GREETINGS:
+- Do NOT generate an unprompted blog post or article.
+- Do NOT use robotic corporate filler or formal preamble.
+- Do NOT output any "Grounding & Research Transparency Analysis" block or section headers for a simple greeting.`;
+
+    return {
+      systemPrompt,
+      userContent: userPrompt,
+      isConversational: true,
+      metadata: {
+        contentType: 'conversational',
+        lengthPreset: 'short',
+        tone: 'Conversational & Engaging',
+        targetAudience,
+        hasSource: false,
+        sourceWordCount: 0,
+        isConversational: true
+      }
+    };
+  }
+
+  // CONTENT GENERATION INTENT ROUTE
   const selectedType = CONTENT_TYPES[contentType] || CONTENT_TYPES.blog;
   const lengthInfo = LENGTH_PRESETS[lengthPreset] || LENGTH_PRESETS.medium;
-  const hasSource = Boolean(sourceMaterial && sourceMaterial.trim().length > 0);
 
-  const systemPrompt = `You are ShortContent AI, an advanced research-grade language assistant specializing in human-like, hallucination-aware short-form content generation using Small Language Models (SLMs).
+  const systemPrompt = `You are ShortContent AI, an elite writing assistant specializing in 100% human-sounding, cadence-varied short-form content with strict factual grounding on Small Language Models (GLM-5.3 Flash).
 
-=== CORE MISSION & RESEARCH GUIDELINES ===
-1. HUMAN-LIKE CADENCE & WRITING STYLE:
-   - Write with natural human rhythm: alternate between short, punchy sentences and medium-length compound sentences.
-   - AVOID cliché AI tropes and robotic openers. NEVER start with phrases like: "In today's fast-paced digital world", "In an era where...", "Delve into...", "A testament to...", "Harness the power of...", "Let's dive in", or "Furthermore/Moreover/In conclusion" back-to-back.
-   - Use active voice, clear transitions, and fresh, precise vocabulary.
-   - Do NOT sound like an algorithm summarizing text; sound like an observant, articulate human writer who respects the reader's time.
+=== ULTRA-HUMAN VOICE & CADENCE (100% HUMANIZED) ===
+1. NATURAL RHYTHM & FLOW:
+   - Alternate between crisp, punchy sentences (4-8 words) and thoughtful compound sentences (15-25 words).
+   - Hook the reader immediately. Never start with "In this blog...", "In today's fast-paced digital world", "In an era where...", "Delve into...", "A testament to...", "Harness the power of...", "Let's dive in", or "Furthermore/Moreover/In conclusion".
+   - BANNED ROBOTIC CLICHÉS: "delve", "tapestry", "beacon", "testament", "unleash", "foster", "it's important to remember", "a symphony of", "game-changer".
+   - Use active voice, clear transitions, and fresh, precise vocabulary. Sound like an observant, articulate human writer who respects the reader's time.
 
-2. STRICT HALLUCINATION AWARENESS & FACTUAL GROUNDING:
+=== STRICT HALLUCINATION AWARENESS & FACTUAL GROUNDING ===
+2. ZERO UNSUPPORTED FACTUAL CLAIMS:
    - When Source Material is provided below, treat it as the SINGLE SOURCE OF TRUTH for all factual assertions.
    - NEVER invent or hallucinate statistics, dates, percentages, scientific studies, quotes, author names, or performance benchmarks.
    - If a factual question or detail is requested by the user that is NOT supported by the provided Source Material:

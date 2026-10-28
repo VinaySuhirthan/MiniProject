@@ -104,33 +104,27 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         >
           {sourceWordCount > 0 ? (
             <>
-              <ShieldCheck size={14} style={{ color: 'var(--accent-emerald)' }} />
-              <span>Grounded ({sourceWordCount} words)</span>
+              <ShieldCheck size={14} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
+              <span className="hide-on-mobile">Grounded ({sourceWordCount} words)</span>
+              <span className="show-on-mobile">{sourceWordCount}w Grounded</span>
             </>
           ) : (
             <>
-              <AlertCircle size={14} style={{ color: 'var(--accent-amber)' }} />
-              <span>+ Ground with Source</span>
+              <AlertCircle size={14} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
+              <span className="hide-on-mobile">+ Ground with Source</span>
+              <span className="show-on-mobile">+ Source</span>
             </>
           )}
         </button>
 
         {/* Dedicated Model Badge: GLM-5.3 Flash */}
         <div 
-          className="nav-badge" 
-          style={{ 
-            fontWeight: 600, 
-            color: 'var(--text-primary)', 
-            border: '1px solid var(--border-medium)', 
-            background: 'var(--bg-tertiary)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem'
-          }}
+          className="nav-badge model-nav-badge" 
           title="Active Model: GLM-5.3 Flash (NVIDIA NIM)"
         >
-          <Zap size={13} style={{ color: 'var(--accent-emerald)' }} />
-          <span>GLM-5.3 Flash</span>
+          <Zap size={13} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
+          <span className="hide-on-mobile">GLM-5.3 Flash</span>
+          <span className="show-on-mobile">GLM-5.3</span>
         </div>
 
         {/* Action icons */}
