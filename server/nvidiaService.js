@@ -12,12 +12,28 @@ const DEFAULT_MODEL = 'meta/llama-3.1-8b-instruct';
 // Curated list of Small Language Models hosted on NVIDIA NIM
 export const AVAILABLE_SLM_MODELS = [
   {
+    id: 'google/gemma-4-31b-it',
+    name: 'Gemma 4 31B Instruct (Google)',
+    parameterSize: '31B',
+    type: 'NVIDIA Live Verified Model',
+    recommended: true,
+    description: 'Active NVIDIA NIM model. Excellent reasoning, strong source grounding, and nuanced human cadence.'
+  },
+  {
+    id: 'openai/gpt-oss-20b',
+    name: 'GPT OSS 20B (OpenAI)',
+    parameterSize: '20B',
+    type: 'NVIDIA Live Verified Model',
+    recommended: false,
+    description: 'High-throughput reasoning model actively hosted on NVIDIA NIM.'
+  },
+  {
     id: 'meta/llama-3.1-8b-instruct',
     name: 'Llama 3.1 8B Instruct (Meta)',
     parameterSize: '8B',
-    type: 'Small Language Model',
-    recommended: true,
-    description: 'Fast, high-fidelity reasoning with 128k context. Benchmark leader for short-form grounding.'
+    type: 'Small Language Model (Sandbox / NIM)',
+    recommended: false,
+    description: 'Benchmark leader for short-form grounding and parameter-efficient research.'
   },
   {
     id: 'mistralai/mistral-7b-instruct-v0.3',
@@ -36,28 +52,12 @@ export const AVAILABLE_SLM_MODELS = [
     description: 'NVIDIA-distilled compact model optimized for high throughput and fact-grounded tasks.'
   },
   {
-    id: 'google/gemma-3-4b-it',
-    name: 'Gemma 3 4B Instruct (Google)',
-    parameterSize: '4B',
-    type: 'Ultra-Compact SLM',
-    recommended: false,
-    description: 'Ultra-low latency generation optimized for edge and rapid short-form iterations.'
-  },
-  {
-    id: 'ibm/granite-3.0-8b-instruct',
-    name: 'Granite 3.0 8B Instruct (IBM)',
-    parameterSize: '8B',
-    type: 'Enterprise SLM',
-    recommended: false,
-    description: 'Enterprise-tuned architecture designed for strict compliance and factual fidelity.'
-  },
-  {
     id: 'nvidia/llama-3.1-nemotron-70b-instruct',
     name: 'Nemotron 70B Instruct (NVIDIA)',
     parameterSize: '70B',
     type: 'High-Capacity Benchmark',
     recommended: false,
-    description: 'NVIDIA-tuned model for research comparison against smaller 7B/8B parameter models.'
+    description: 'NVIDIA-tuned model for research comparison against smaller parameter models.'
   }
 ];
 
