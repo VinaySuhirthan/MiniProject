@@ -277,7 +277,15 @@ async function runAcademicSandboxDemo({
   onDone,
   notice = 'Research Evaluation Sandbox'
 }) {
+  // Extract user request topic
+  let topic = 'Short-Form Content';
+  const topicMatch = userContent.match(/Topic \/ Objective:\s*(.*?)(?=\n|$)/);
+  if (topicMatch && topicMatch[1].trim()) {
+    topic = topicMatch[1].trim();
+  }
+
   const isGreeting = systemPrompt.includes('STRICT RULES FOR GREETINGS') || 
+    /^(hi+|hello+|hey+|hiya+|howdy|yo+|sup+|wassup|what's\s*up|whats\s*up|help|who\s*are\s*you|what\s*can\s*you\s*do|good\s*(morning|afternoon|evening))/i.test(topic.trim()) ||
     /^(hi+|hello+|hey+|hiya+|howdy|yo+|sup+|wassup|what's\s*up|whats\s*up|help|who\s*are\s*you|what\s*can\s*you\s*do|good\s*(morning|afternoon|evening))/i.test(userContent.trim());
 
   if (isGreeting) {
@@ -308,13 +316,6 @@ If you have specific research notes or data you want strictly anchored, attach t
   }
 
   const isSourcePresent = userContent.includes('=== SOURCE MATERIAL (GROUNDING CONTEXT) ===');
-  
-  // Extract user request topic
-  let topic = 'Short-Form Content';
-  const topicMatch = userContent.match(/Topic \/ Objective:\s*(.*?)(?=\n|$)/);
-  if (topicMatch && topicMatch[1].trim()) {
-    topic = topicMatch[1].trim();
-  }
 
   // Extract source text if present
   let sourceText = '';

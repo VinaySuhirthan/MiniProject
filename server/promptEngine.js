@@ -56,11 +56,10 @@ export const LENGTH_PRESETS = {
  * or an explicit content generation request.
  */
 export function detectPromptIntent(prompt = '', hasSource = false) {
-  if (hasSource) return 'content_generation';
-  const clean = prompt.trim().toLowerCase();
+  const clean = (prompt || '').trim().toLowerCase();
   if (!clean) return 'greeting';
 
-  // Explicit conversational greetings
+  // Explicit conversational greetings ALWAYS take precedence over attached sources
   const greetingRegex = /^(hi+|hello+|hey+|hiya+|howdy|yo+|sup+|wassup|what's\s*up|whats\s*up|greetings|good\s*(morning|afternoon|evening|day))(\s+(there|bro|mate|friend|bot|assistant|shortcontent))?[\s!?,.]*$/i;
   if (greetingRegex.test(clean)) return 'greeting';
 
@@ -71,6 +70,9 @@ export function detectPromptIntent(prompt = '', hasSource = false) {
   // Short acknowledgments
   const ackRegex = /^(ok|okay|cool|nice|thanks|thank\s*you|great|awesome|understood|got\s*it|sure)[\s!?,.]*$/i;
   if (ackRegex.test(clean)) return 'greeting';
+
+  // If source material is provided and it's not a greeting, it is content generation
+  if (hasSource) return 'content_generation';
 
   // Explicit content generation keywords
   const generationActionKeywords = /\b(write|generate|draft|compose|create|make|craft|rewrite|summarize|blog|post|article|caption|thread|tweet|essay|story|copy|newsletter|headline)\b/i;
