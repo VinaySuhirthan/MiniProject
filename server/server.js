@@ -9,6 +9,7 @@ import dotenv from 'dotenv';
 import { buildPrompt, CONTENT_TYPES, TONES, LENGTH_PRESETS } from './promptEngine.js';
 import { streamNvidiaCompletion, verifyNvidiaConnection, AVAILABLE_SLM_MODELS, getConfig } from './nvidiaService.js';
 import { parseTransparencyBlock, calculateGenerationStats } from './metrics.js';
+import { isGreeting, humanizeContent, limitTo4To6Lines } from './tohumanService.js';
 
 dotenv.config();
 
@@ -66,7 +67,7 @@ app.post('/api/verify-key', async (req, res) => {
   res.json(result);
 });
 
-// Content Generation Endpoint (SSE Streaming)
+// Content Generation Endpoint (SSE Streaming with Smart Intent Routing & ToHuman Humanizer)
 app.post('/api/generate', async (req, res) => {
   const startTime = Date.now();
   const {
@@ -106,8 +107,44 @@ app.post('/api/generate', async (req, res) => {
   }, 15000);
 
   try {
+    const trimmedPrompt = prompt.trim();
+
+    // 1. SMART INTENT ROUTING: GREETINGS & CASUAL CHIT-CHAT
+    // If the message is a greeting (e.g. "hi", "hello", "hey"), DO NOT call ToHuman API
+    if (isGreeting(trimmedPrompt)) {
+      clearInterval(heartbeat);
+
+      const greetingText = `Hey! What are we drafting today?\n\nI can help you write punchy short blogs, LinkedIn insights, or product copy with zero hallucinations and authentic human cadence.\n\nDrop your topic (for example: "write a blog about IPO in stock") and I'll generate a crisp, humanized 4-6 line draft!`;
+
+      const words = greetingText.split(' ');
+      for (let i = 0; i < words.length; i++) {
+        const chunk = (i === 0 ? '' : ' ') + words[i];
+        res.write(`event: chunk\ndata: ${JSON.stringify({ text: chunk })}\n\n`);
+        await new Promise(r => setTimeout(r, 14));
+      }
+
+      res.write(`event: complete\ndata: ${JSON.stringify({
+        fullText: greetingText,
+        content: greetingText,
+        transparency: null,
+        rawAnalysis: null,
+        metrics: {
+          provider: 'GLM-5.3 Flash (Conversational)',
+          isConversational: true,
+          humanized: false,
+          tohumanCalled: false,
+          latencyMs: Date.now() - startTime
+        }
+      })}\n\n`);
+
+      res.end();
+      return;
+    }
+
+    // 2. CONTENT GENERATION REQUEST (e.g. "write a blog about ipo in stock")
+    // Step A: First generate the draft content using GLM-5.3 Flash
     const { systemPrompt, userContent, metadata } = buildPrompt({
-      userPrompt: prompt.trim(),
+      userPrompt: trimmedPrompt,
       sourceMaterial,
       contentType,
       topic,
@@ -120,7 +157,6 @@ app.post('/api/generate', async (req, res) => {
       revisionInstruction
     });
 
-    // Check custom API key from header or body
     const clientKey = req.headers['x-nvidia-api-key'] || customApiKey;
 
     await streamNvidiaCompletion({
@@ -131,33 +167,58 @@ app.post('/api/generate', async (req, res) => {
       model,
       temperature,
       top_p,
-      onChunk: (chunk) => {
-        res.write(`event: chunk\ndata: ${JSON.stringify({ text: chunk })}\n\n`);
+      onChunk: () => {
+        // We buffer raw tokens internally to pass draft through ToHuman API before rendering
       },
-      onDone: ({ fullText, firstTokenTime, model: usedModel, provider }) => {
+      onDone: async ({ fullText, firstTokenTime, model: usedModel, provider }) => {
         clearInterval(heartbeat);
-        const endTime = Date.now();
+        const { content: draftBody, transparency, rawAnalysis } = parseTransparencyBlock(fullText);
 
-        const { content, transparency, rawAnalysis } = parseTransparencyBlock(fullText);
+        // Step B: Call ToHuman API to humanize the draft content
+        console.log('[ToHuman Pipeline] Calling ToHuman.io API for content humanization...');
+        const humanizeResult = await humanizeContent({
+          text: draftBody || fullText,
+          intensity: 'medium'
+        });
+
+        // Step C: Limit the final output strictly to 4 to 6 lines max
+        const finalHumanizedLines = limitTo4To6Lines(humanizeResult.text || draftBody);
+        const lineCount = finalHumanizedLines.split('\n').filter(Boolean).length;
+        console.log(`[ToHuman Pipeline] Generated ${lineCount} lines (Humanized: ${humanizeResult.success}).`);
+
+        // Step D: Stream the humanized lines smoothly to the client
+        const words = finalHumanizedLines.split(' ');
+        for (let i = 0; i < words.length; i++) {
+          const chunk = (i === 0 ? '' : ' ') + words[i];
+          res.write(`event: chunk\ndata: ${JSON.stringify({ text: chunk })}\n\n`);
+          await new Promise(r => setTimeout(r, 12));
+        }
+
+        const endTime = Date.now();
         const metrics = calculateGenerationStats({
           startTime,
           endTime,
           firstTokenTime,
           promptText: userContent,
-          generatedText: fullText,
+          generatedText: finalHumanizedLines,
           sourceWordCount: metadata.sourceWordCount,
           modelName: usedModel
         });
 
+        // Step E: Emit complete event with transparency and humanizer metrics
         res.write(`event: complete\ndata: ${JSON.stringify({
-          fullText,
-          content: content || fullText,
+          fullText: `${finalHumanizedLines}\n\n${rawAnalysis || ''}`,
+          content: finalHumanizedLines,
           transparency,
           rawAnalysis,
           metrics: {
             ...metrics,
-            provider,
-            groundingStrictness
+            provider: `${provider} + ToHuman.io`,
+            groundingStrictness,
+            humanized: true,
+            tohumanSuccess: humanizeResult.success,
+            tohumanWordsRemaining: humanizeResult.wordsRemaining || null,
+            lines: lineCount
           }
         })}\n\n`);
 

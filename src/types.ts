@@ -42,6 +42,11 @@ export interface GenerationMetrics {
   sourceWordCount: number;
   timestamp: string;
   groundingStrictness?: GroundingStrictness;
+  humanized?: boolean;
+  tohumanSuccess?: boolean;
+  tohumanWordsRemaining?: number | null;
+  lines?: number;
+  isConversational?: boolean;
 }
 
 export interface Message {

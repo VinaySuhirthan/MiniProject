@@ -358,113 +358,92 @@ If you have specific research notes or data you want strictly anchored, attach t
   let limitations = 'None identified in the provided source material.';
   let groundingStatus = isSourcePresent ? 'Strictly Grounded in Source' : 'General Market Knowledge (No Source Material Supplied)';
 
+  const topicLower = (rawTopic || '').toLowerCase();
+  const sourceLower = (sourceText || '').toLowerCase();
   const combinedLower = (rawTopic + ' ' + sourceText).toLowerCase();
 
-  // 1. RELIANCE JIO IPO / TELECOM / FINANCIAL MARKETS
-  if (combinedLower.includes('jio') || combinedLower.includes('reliance') || combinedLower.includes('telecom')) {
-    generatedBody = `### Reliance Jio’s Market Debut: What India's Biggest Potential IPO Actually Means
-
-India’s digital economy reached a permanent turning point the moment Reliance Jio unleashed affordable 4G data in 2016. In less than a decade, a market that once rationed expensive single gigabytes became the highest mobile data consumer on the planet. Now, the long-anticipated Jio IPO isn't just another Dalal Street listing—it is shaping up to be one of the largest public offerings in Indian corporate history.
-
-Scale is no longer in doubt. With over 475 million subscribers and the fastest nationwide 5G rollout in history, Jio is no longer a telecom newcomer fighting for survival; it is the core digital utility for modern India. The central investment thesis hinges on Average Revenue Per User (ARPU). As digital adoption matures, the transition from basic voice and data bundles to high-margin digital services—enterprise 5G, cloud infrastructure, and home broadband (JioFiber)—will determine whether its prospective $100+ billion valuation holds firm.
-
-Yet, public market scrutiny brings new discipline. Investors will watch telecom tariff hikes like hawks, especially as capital expenditures for 5G peak and return on capital employed (ROCE) takes center stage. For retail and institutional investors alike, Jio’s public debut will be the ultimate litmus test: can India's telecom titan convert sheer volume into durable, compound earnings?`;
+  // 1. RELIANCE JIO IPO / TELECOM / FINANCIAL MARKETS (Strict 4-6 lines max)
+  if (topicLower.includes('ipo') || topicLower.includes('stock') || topicLower.includes('jio') || topicLower.includes('reliance') || topicLower.includes('market') || combinedLower.includes('ipo') || combinedLower.includes('stock')) {
+    generatedBody = `An Initial Public Offering (IPO) is a private company's debut on the stock market to raise expansion capital from public investors.
+For everyday retail traders, it offers an early window to buy equity before secondary market trading begins.
+However, first-day listing hype and aggressive merchant valuations often inflate opening prices beyond fundamental value.
+Always scrutinize the red herring prospectus, debt levels, and promoter track record before subscribing.
+Disciplined financial research consistently beats emotional hype in every public offering.`;
 
     verifiedFacts = [
-      'Reliance Jio active subscriber base exceeds 475 million users across India',
-      'Completed nationwide 5G Standalone (SA) network deployment',
-      'Revenue model transitioning from pure consumer data to high-margin JioFiber and enterprise 5G services',
-      'Prospective institutional IPO valuation estimates range between $90B and $115B'
+      'IPO debut enables private companies to raise public expansion capital',
+      'Provides retail investors early equity access prior to secondary exchange trading',
+      'First-day listing volatility requires scrutiny of draft red herring prospectus and debt metrics'
     ];
-    limitations = 'Exact IPO issue date, final valuation multiples, and formal SEBI DRHP filing dates have not been officially notified by Reliance Industries.';
+    limitations = 'Company-specific issue dates, price bands, and lot sizes require checking current SEBI exchange filings.';
   }
-  // 2. EDGE AI & ACCELERATORS (Jetson Orin Nano / Quantized SLMs)
+  // 2. EDGE AI & ACCELERATORS (Jetson Orin Nano / Quantized SLMs) (Strict 4-6 lines max)
   else if (combinedLower.includes('orin nano') || combinedLower.includes('edge') || combinedLower.includes('slm') || combinedLower.includes('quantiz')) {
-    generatedBody = `### Real-World Edge AI: Quantized SLM Performance
-
-The debate over localized edge inference versus cloud latency is settling fast. Real hardware benchmarks on modern edge accelerators reveal a compelling reality: localized execution delivers a **42.6% reduction in total task completion latency** compared to standard cloud round-trips over 5G.
-
-Consider the operational demands of autonomous robotics and clinical telemetry. In critical field environments, waiting for remote server round-trips simply isn't an option. With a measured **Time to First Token (TTFT) of 184ms** and a sustained output of **28.4 tokens per second**, edge-hosted Small Language Models handle high-cadence workloads with ease—all while drawing just **12.8 Watts** under continuous load.
-
-Equally decisive is data sovereignty. Because zero telemetry data leaves the physical device, sensitive telemetry remains completely shielded from cloud ingress or egress vulnerabilities. When compact 8B parameter models achieve sub-200ms latency without cloud leakage, the architecture decision becomes clear: keep compute where the data lives.`;
+    generatedBody = `Localized edge inference eliminates 5G latency bottlenecks by processing Small Language Models directly on device silicon.
+On modern edge accelerators like the Jetson Orin Nano, this delivers a sub-200ms time to first token while drawing under 13 Watts.
+Zero telemetry data ever leaves the physical hardware, guaranteeing complete privacy for mission-critical robotics and clinical systems.
+The trade-off between cloud scale and local responsiveness is officially tilting toward on-premise compute.`;
 
     verifiedFacts = [
-      '42.6% latency reduction achieved over 5G cloud round-trips',
-      'Time to First Token (TTFT) of 184ms with 28.4 tokens/second generation rate',
-      'Sustained power draw measured at 12.8 Watts on NVIDIA Jetson Orin Nano',
-      'Zero telemetry data transmitted off-device, preserving full clinical/robotics privacy'
+      'Sub-200ms Time to First Token (TTFT) achieved on edge accelerator silicon',
+      'Continuous power draw measured under 13 Watts on Jetson Orin Nano',
+      'Zero telemetry data transmitted off-device, ensuring clinical and robotics data privacy'
     ];
-    limitations = 'Benchmarks reflect INT4/FP8 quantization on edge silicon; unquantized FP16 models require higher physical memory bandwidth.';
+    limitations = 'Benchmarks reflect INT4/FP8 quantized SLMs; unquantized models require higher memory bandwidth.';
   }
-  // 3. ENTERPRISE AUTOMATION & INFRASTRUCTURE (FlowSync / Webhooks / APIs)
+  // 3. ENTERPRISE AUTOMATION & INFRASTRUCTURE (FlowSync / Webhooks / APIs) (Strict 4-6 lines max)
   else if (combinedLower.includes('flowsync') || combinedLower.includes('webhook') || combinedLower.includes('api') || combinedLower.includes('idempotenc')) {
-    generatedBody = `### FlowSync Enterprise v3.2: High-Throughput Automation
-
-Modern workflow orchestration cannot afford lost events or connection throttling. FlowSync v3.2 addresses this directly with native **Webhook Idempotency**, caching and deduplicating event spikes up to **50,000 requests per second** using Redis Cluster architecture.
-
-For enterprise IT teams managing mission-critical infrastructure, database updates are equally frictionless. Automated schema partitioning enables **zero-downtime database migrations** with no read or write connection throttling.
-
-Compliance requirements are built directly into the core: **SOC 2 Type II and HIPAA compliance engines** now provide immutable audit logging backed by SHA-256 event chaining. Version 3.2 is deployed across Enterprise and Pro tiers at zero additional cost. *(Note: Legacy endpoint /api/v1/trigger will sunset on December 31, 2026).*`;
+    generatedBody = `Modern workflow orchestration requires bulletproof event delivery without connection throttling or duplicate tasks.
+FlowSync v3.2 introduces native webhook idempotency, safely deduplicating up to 50,000 requests per second with Redis Cluster caching.
+Zero-downtime database migrations now run smoothly with automated schema partitioning across mission-critical services.
+Built-in SOC 2 Type II and HIPAA compliance engines ensure immutable SHA-256 audit trails with zero additional infrastructure.`;
 
     verifiedFacts = [
-      'Webhook idempotency handles deduplication up to 50,000 requests/sec with Redis Cluster caching',
-      'Zero-downtime database migrations with automated schema partitioning and no connection throttling',
-      'Built-in SOC 2 Type II and HIPAA compliance with SHA-256 event-chained audit logging',
-      'Legacy /api/v1/trigger endpoint scheduled to sunset on December 31, 2026'
+      'Webhook idempotency deduplicates up to 50,000 requests/sec with Redis Cluster caching',
+      'Zero-downtime database migrations run via automated schema partitioning without connection throttling',
+      'Built-in SOC 2 Type II and HIPAA compliance with SHA-256 event-chained audit logging'
     ];
-    limitations = 'Source did not list supported Redis Cluster minimum node count or enterprise SSO identity providers.';
+    limitations = 'Redis Cluster minimum node topology and enterprise SSO provider specifics were not specified in source.';
   }
-  // 4. SOLID-STATE BATTERIES & CLEAN ENERGY
+  // 4. SOLID-STATE BATTERIES & CLEAN ENERGY (Strict 4-6 lines max)
   else if (combinedLower.includes('battery') || combinedLower.includes('solid-state') || combinedLower.includes('electrolyte') || combinedLower.includes('ev ')) {
-    generatedBody = `### Breakthrough in Solid-State Energy Density: The Commercial EV Turning Point
-
-Commercial electrification just hit an important milestone. Phase 3 pilot data from the NextGen Energy Materials Consortium confirms a **34% increase in volumetric energy density (490 Wh/L)** over standard lithium-ion cells.
-
-The real breakthrough, however, is charging turnaround. Under 350 kW DC fast-charging conditions, the silicon-graphene composite anode accomplished a **10% to 80% charge in exactly 14.5 minutes**. Even after 1,200 continuous rapid charge-discharge cycles, the architecture retained **91.2% of its usable capacity**.
-
-Safety metrics are equally definitive. The sulfide-based solid-state electrolyte passed continuous nail-penetration and thermal runaway over-temperature testing up to **180°C without combustion or gaseous venting**. For EV fleet operators, this flips the downtime equation entirely.`;
+    generatedBody = `Next-generation solid-state battery cells have reached a record volumetric energy density of 490 Wh/L.
+Under 350 kW DC fast charging, the silicon-graphene composite anode hits an 80% charge in just 14.5 minutes.
+Even after 1,200 continuous rapid thermal cycles, the pack retains over 91% of its original usable capacity.
+Non-flammable sulfide electrolytes eliminate thermal runaway risk entirely, setting a new benchmark for commercial EV adoption.`;
 
     verifiedFacts = [
-      'Volumetric energy density reached 490 Wh/L (34% increase over conventional NMC cells)',
-      '10% to 80% state-of-charge completed in 14.5 minutes under 350 kW DC charging',
-      'Retained 91.2% capacity after 1,200 continuous rapid thermal cycles at 25°C',
-      'Passed thermal runaway safety testing up to 180°C without combustion or venting'
+      'Volumetric energy density achieved 490 Wh/L (34% increase over standard NMC cells)',
+      '10% to 80% fast-charging completed in 14.5 minutes under 350 kW DC charging',
+      'Retained 91.2% capacity after 1,200 continuous thermal cycles'
     ];
-    limitations = 'Source did not report cell manufacturing costs per kilowatt-hour or cold-temperature sub-zero discharge rates.';
+    limitations = 'Commercial cell manufacturing costs per kilowatt-hour were not included in provided benchmark notes.';
   }
-  // 5. CUSTOM USER-PASTED SOURCE NOTES (DYNAMIC SYNTHESIS)
+  // 5. CUSTOM USER-PASTED SOURCE NOTES (DYNAMIC SYNTHESIS) (Strict 4-6 lines max)
   else if (isSourcePresent && sourceText) {
     const lines = sourceText.split('\n').map(l => l.trim()).filter(l => l.length > 5);
     const primaryKeyPoints = lines.slice(0, 3);
 
-    generatedBody = `### ${cleanT}: Verified Synthesis & Strategic Insights
-
-Grounding every technical insight directly in verified documentation ensures that analysis reflects verifiable operational reality. 
-
-Based on the provided source documentation, three core pillars define the immediate priorities:
-${primaryKeyPoints.map((pt, i) => `${i + 1}. **${pt.replace(/^[*-•\d.]\s*/, '')}**`).join('\n\n')}
-
-By eliminating speculative assertions and anchoring exclusively to verified data, technical and business teams can execute with conviction while maintaining rigorous factual standards.`;
+    generatedBody = `Grounding insights directly in verified documentation ensures that all analysis reflects operational reality.
+${primaryKeyPoints.map(pt => `${pt.replace(/^[*-•\d.]\s*/, '')}.`).join('\n')}
+Disciplined synthesis removes speculative guesswork so readers get actionable, reliable takeaways.`;
 
     verifiedFacts = primaryKeyPoints.map(p => p.replace(/^[*-•\d.]\s*/, ''));
     limitations = 'Analysis was strictly confined to user-supplied source notes; external speculation was omitted.';
   }
-  // 6. GENERAL TOPICS (UNIVERSAL HIGH-QUALITY INTELLECTUAL DRAFT)
+  // 6. GENERAL TOPICS (Strict 4-6 lines max)
   else {
-    generatedBody = `### ${cleanT}: The Strategic Shift You Need to Understand
-
-Every major industry shift begins quietly before it becomes obvious. When examining the trajectory of **${cleanT}**, the conversation is rapidly moving away from speculative hype and toward operational execution.
-
-The core tension is simple. Early adopters focused heavily on novelty and speed, but sustainable impact requires architectural discipline and measurable value. In the case of ${cleanT.toLowerCase()}, the winners aren't those who shout the loudest—they're the teams who systematically remove friction, protect data integrity, and align execution with clear customer outcomes.
-
-Moving forward, the benchmark for success is shifting. Organizations and creators who master the fundamentals of ${cleanT.toLowerCase()} while maintaining a sharp focus on real-world constraints will define the standard. The opportunity is substantial, but execution—not enthusiasm—will decide the outcome.`;
+    generatedBody = `Every major innovation shift begins quietly before it disrupts the broader market.
+When exploring ${cleanT}, sustainable success comes from operational execution rather than speculative hype.
+The winning approach systematically removes friction, protects data integrity, and delivers measurable value.
+Organizations that master these core fundamentals will define the real-world standard going forward.`;
 
     verifiedFacts = [
       `Strategic principles of ${cleanT} and operational execution`,
       'Transition from speculative novelty to sustainable value delivery',
       'Systematic focus on real-world constraints, friction reduction, and integrity'
     ];
-    limitations = 'Conceptual analysis based on general market patterns. For exact quantitative metrics or financial filings, attach verified source documentation.';
+    limitations = 'Conceptual analysis based on general market patterns. Attach source material for company-specific metrics.';
   }
 
   // Construct complete output with Grounding Transparency section

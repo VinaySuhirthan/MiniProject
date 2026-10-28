@@ -194,10 +194,14 @@ ${keyPoints && keyPoints.length > 0 ? `   - Key Points to Emphasize:\n${keyPoint
 ${revisionInstruction ? `   - REVISION INSTRUCTION: Please adapt the previous draft according to: "${revisionInstruction}"` : ''}
 
 === OUTPUT STRUCTURE REQUIREMENT ===
+CRITICAL CONSTRAINT — 4 TO 6 LINES MAXIMUM:
+The generated content in SECTION 1 MUST be strictly limited to 4 to 6 lines (approximately 50 to 80 words total).
+Do NOT write multiple long paragraphs or walls of text. Be punchy, human, and direct.
+
 You MUST structure your response into TWO clearly separated sections:
 
 SECTION 1: THE GENERATED CONTENT
-(Write the final, polished content directly here using clean Markdown. Follow the requested length and format meticulously.)
+(Write the 4 to 6 lines of polished, humanized content directly here. Exactly 4-6 lines, no fluff.)
 
 SECTION 2: RESEARCH & GROUNDING TRANSPARENCY
 (At the very end of your response, output a divider and the exact inspection block shown below):

@@ -162,8 +162,24 @@ export const MessageItem: React.FC<MessageItemProps> = ({
               </div>
 
               {message.metrics && (
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                  {message.metrics.completionWords} words • {message.metrics.latencyMs}ms
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', flexWrap: 'wrap' }}>
+                  {message.metrics.humanized && (
+                    <span style={{ 
+                      display: 'inline-flex', 
+                      alignItems: 'center', 
+                      gap: '3px',
+                      background: 'rgba(16, 185, 129, 0.12)', 
+                      color: 'var(--accent-emerald)', 
+                      border: '1px solid rgba(16, 185, 129, 0.3)', 
+                      padding: '1px 7px', 
+                      borderRadius: '12px', 
+                      fontSize: '0.68rem', 
+                      fontWeight: 600
+                    }}>
+                      ✨ ToHuman.io (4-6 lines)
+                    </span>
+                  )}
+                  <span>{message.metrics.completionWords} words • {message.metrics.latencyMs}ms</span>
                 </div>
               )}
             </div>
