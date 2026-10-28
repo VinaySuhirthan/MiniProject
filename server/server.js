@@ -178,9 +178,13 @@ app.post('/api/generate', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`=======================================================`);
-  console.log(`  ShortContent AI — NVIDIA NIM SLM Generation Server`);
-  console.log(`  Running on http://localhost:${PORT}`);
-  console.log(`=======================================================`);
-});
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, () => {
+    console.log(`=======================================================`);
+    console.log(`  ShortContent AI — NVIDIA NIM SLM Generation Server`);
+    console.log(`  Running on http://localhost:${PORT}`);
+    console.log(`=======================================================`);
+  });
+}
+
+export default app;
