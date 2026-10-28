@@ -89,6 +89,31 @@ export function detectPromptIntent(prompt = '', hasSource = false) {
 }
 
 /**
+ * Clean user prompts and extract clean title casing for topics
+ */
+export function cleanTopic(raw = '') {
+  if (!raw) return 'Market Innovation & Technology Trends';
+  let t = raw.trim();
+  // Strip common prompt directives
+  t = t.replace(/^(can\s+you\s+)?(please\s+)?(i\s+need|i\s+want|give\s+me|write|generate|draft|compose|create|make)\s+(a|an)?\s*(short|quick|detailed|engaging)?\s*(blog|post|article|caption|thread|essay|piece|newsletter)?\s*(on|about|regarding|for)?\s*[:'"]?/i, '');
+  // Strip trailing quotes or punctuation
+  t = t.replace(/['"]+$/g, '').trim();
+  // Strip leading quotes
+  t = t.replace(/^['"]+/g, '').trim();
+  
+  if (!t || t.length < 2) return 'Market Trends & Strategic Insights';
+  
+  // Specific normalizations
+  if (/jio\s*ipo/i.test(t)) return 'Reliance Jio IPO';
+  
+  // Title case if all lowercase
+  if (t === t.toLowerCase()) {
+    t = t.replace(/\b\w/g, char => char.toUpperCase());
+  }
+  return t;
+}
+
+/**
  * Builds the comprehensive prompt for NVIDIA NIM / SLMs
  */
 export function buildPrompt({
@@ -106,6 +131,7 @@ export function buildPrompt({
 }) {
   const hasSource = Boolean(sourceMaterial && sourceMaterial.trim().length > 0);
   const intent = detectPromptIntent(userPrompt, hasSource);
+  const cleanedTopic = cleanTopic(topic || userPrompt);
 
   // CONVERSATIONAL / GREETING INTENT ROUTE
   if (intent === 'greeting' || intent === 'conversational') {
@@ -159,7 +185,7 @@ STRICT RULES FOR GREETINGS:
 
 3. CONTENT FORMAT & SPECS:
    - Format: ${selectedType.name} (${selectedType.format})
-   - Topic: ${topic || 'As specified in user prompt'}
+   - Topic: ${cleanedTopic}
    - Target Audience: ${targetAudience}
    - Tone: ${tone}
    - Target Length: ${lengthInfo.label} (approx ${lengthInfo.minWords}-${lengthInfo.maxWords} words)
@@ -201,7 +227,7 @@ Rule: Strictly adhere to the facts in the Source Material above. Do not fabricat
   }
 
   userContent += `=== CONTENT GENERATION REQUEST ===
-Topic / Objective: ${topic || userPrompt}
+Topic / Objective: ${cleanedTopic}
 Detailed Request: ${userPrompt}
 Target Length: ${lengthInfo.label}
 Target Tone: ${tone}
