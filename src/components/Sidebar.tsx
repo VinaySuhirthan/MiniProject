@@ -7,12 +7,11 @@ import {
   Edit3, 
   Check, 
   X, 
-  Settings, 
   Moon, 
   Sun, 
-  Cpu,
-  PanelLeftClose,
-  MessageSquare
+  Cpu, 
+  PanelLeftClose, 
+  MessageSquare 
 } from 'lucide-react';
 import type { Conversation } from '../types';
 
@@ -25,7 +24,6 @@ interface SidebarProps {
   onRenameConversation: (id: string, newTitle: string) => void;
   isOpen: boolean;
   onToggle: () => void;
-  onOpenSettings: () => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   activeModel: string;
@@ -41,7 +39,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onRenameConversation,
   isOpen,
   onToggle,
-  onOpenSettings,
   theme,
   onToggleTheme,
   activeModel,
@@ -217,22 +214,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="model-status-pill" title={activeModel}>
           <div className={`status-dot ${isNvidiaConfigured ? '' : 'sandbox'}`} />
           <Cpu size={14} style={{ opacity: 0.8 }} />
-          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1 }}>
-            {activeModel.split('/')[1] || activeModel}
+          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, fontWeight: 600 }}>
+            GLM-5.3 Flash
           </span>
-          <span style={{ fontSize: '0.65rem', opacity: 0.6 }}>
-            {isNvidiaConfigured ? 'NIM' : 'Sandbox'}
+          <span style={{ fontSize: '0.65rem', opacity: 0.7, fontWeight: 700, color: 'var(--accent-emerald)' }}>
+            NVIDIA NIM
           </span>
         </div>
 
         <div className="sidebar-footer-actions">
-          <button className="footer-btn" onClick={onOpenSettings} title="Settings & API Key">
-            <Settings size={15} />
-            <span>Settings</span>
-          </button>
-          <button className="footer-btn" onClick={onToggleTheme} title="Toggle Theme">
+          <button className="footer-btn" onClick={onToggleTheme} title="Toggle Theme" style={{ width: '100%', justifyContent: 'center' }}>
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            <span>{theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
           </button>
         </div>
       </div>

@@ -21,23 +21,16 @@ import {
 import { 
   PromptDock 
 } from './components/PromptDock';
-import { 
-  SettingsModal 
-} from './components/SettingsModal';
 import type { 
   Conversation, 
   Message, 
   ContentConfig, 
-  AppSettings, 
-  ModelOption,
   BackendStatus
 } from './types';
-import type { SampleBenchmark } from './data/presets';
 
 const STORAGE_KEYS = {
   CONVERSATIONS: 'shortcontent_conversations_v1',
   ACTIVE_ID: 'shortcontent_active_conv_id',
-  SETTINGS: 'shortcontent_settings_v1',
   THEME: 'shortcontent_theme',
   CONFIG: 'shortcontent_config_v1',
   SOURCE: 'shortcontent_source_material'
@@ -54,26 +47,12 @@ const DEFAULT_CONFIG: ContentConfig = {
   groundingStrictness: 'strict'
 };
 
-const DEFAULT_SETTINGS: AppSettings = {
-  apiKey: '',
-  baseUrl: 'https://integrate.api.nvidia.com/v1',
-  model: 'meta/llama-3.1-8b-instruct',
-  temperature: 0.5,
-  topP: 0.9,
-  researchMode: false,
-  theme: 'dark'
-};
+const ACTIVE_MODEL = 'z-ai/glm-5.3-flash';
 
 export const App: React.FC = () => {
-  // Theme state
+  // Theme state: LIGHT MODE AS DEFAULT
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    return (localStorage.getItem(STORAGE_KEYS.THEME) as 'dark' | 'light') || 'dark';
-  });
-
-  // Settings state
-  const [settings, setSettings] = useState<AppSettings>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-    return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
+    return (localStorage.getItem(STORAGE_KEYS.THEME) as 'dark' | 'light') || 'light';
   });
 
   // Content Configuration state
@@ -91,11 +70,9 @@ export const App: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [configOpen, setConfigOpen] = useState(false);
   const [sourceModalOpen, setSourceModalOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Backend state
+  // Backend status state
   const [backendStatus, setBackendStatus] = useState<BackendStatus | null>(null);
-  const [availableModels, setAvailableModels] = useState<ModelOption[]>([]);
 
   // Input & Streaming states
   const [prompt, setPrompt] = useState('');
@@ -132,7 +109,7 @@ export const App: React.FC = () => {
   // Active conversation
   const activeConversation = conversations.find(c => c.id === activeConvId) || conversations[0];
 
-  // Update theme attribute
+  // Apply theme to HTML attribute
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(STORAGE_KEYS.THEME, theme);
@@ -164,7 +141,7 @@ export const App: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeConversation?.messages, isGenerating]);
 
-  // Fetch backend status and models
+  // Fetch backend status
   useEffect(() => {
     const fetchStatus = async () => {
       try {
@@ -172,12 +149,6 @@ export const App: React.FC = () => {
         if (res.ok) {
           const data = await res.json();
           setBackendStatus(data);
-          if (data.availableModels) {
-            setAvailableModels(data.availableModels);
-          }
-          if (data.activeModel && !settings.model) {
-            setSettings(s => ({ ...s, model: data.activeModel }));
-          }
         }
       } catch (err) {
         console.warn('Backend not yet reachable on /api/status:', err);
@@ -244,11 +215,11 @@ export const App: React.FC = () => {
     let text = `=======================================================\n`;
     text += `ShortContent AI — Conversation Export: ${activeConversation.title}\n`;
     text += `Date: ${new Date().toLocaleString()}\n`;
-    text += `Model: ${settings.model} (NVIDIA NIM)\n`;
+    text += `Model: GLM-5.3 Flash (${ACTIVE_MODEL}) via NVIDIA NIM\n`;
     text += `=======================================================\n\n`;
 
     activeConversation.messages.forEach((msg, idx) => {
-      const role = msg.role === 'user' ? 'USER' : 'SHORTCONTENT AI (NVIDIA SLM)';
+      const role = msg.role === 'user' ? 'USER' : 'SHORTCONTENT AI (GLM-5.3 FLASH)';
       text += `[${idx + 1}] ${role} (${msg.timestamp}):\n`;
       text += `${msg.content}\n\n`;
       if (msg.rawAnalysis) {
@@ -264,12 +235,6 @@ export const App: React.FC = () => {
     a.download = `${activeConversation.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-  };
-
-  const handleSelectBenchmark = (bench: SampleBenchmark) => {
-    setSourceMaterial(bench.sourceText);
-    setConfig(bench.config);
-    setPrompt(bench.recommendedPrompt);
   };
 
   const handleStopGeneration = () => {
@@ -330,7 +295,6 @@ export const App: React.FC = () => {
       isStreaming: true
     };
 
-    // Update conversation state with user message & empty assistant placeholder
     const currentMessages = customHistory !== null ? customHistory : (activeConversation?.messages || []);
     const updatedMessages = [...currentMessages, userMessage, assistantPlaceholder];
 
@@ -351,8 +315,7 @@ export const App: React.FC = () => {
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          ...(settings.apiKey ? { 'x-nvidia-api-key': settings.apiKey } : {})
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           prompt: promptText,
@@ -366,10 +329,10 @@ export const App: React.FC = () => {
           keyPoints: config.keyPoints,
           groundingStrictness: config.groundingStrictness,
           revisionInstruction,
-          history: currentMessages.slice(-4), // context window of last 4 messages
-          model: settings.model,
-          temperature: settings.temperature,
-          top_p: settings.topP
+          history: currentMessages.slice(-4),
+          model: ACTIVE_MODEL,
+          temperature: 0.5,
+          top_p: 0.9
         }),
         signal: abortControllerRef.current.signal
       });
@@ -452,7 +415,7 @@ export const App: React.FC = () => {
                 return { ...c, messages: msgs };
               }));
 
-              // Trigger subtle celebratory confetti
+              // Celebratory confetti
               confetti({
                 particleCount: 28,
                 spread: 45,
@@ -472,10 +435,7 @@ export const App: React.FC = () => {
         }
       }
     } catch (err: any) {
-      if (err.name === 'AbortError') {
-        // User aborted, handled in handleStopGeneration
-        return;
-      }
+      if (err.name === 'AbortError') return;
       console.error('Generation error:', err);
       setConversations(prev => prev.map(c => {
         if (c.id !== activeConvId) return c;
@@ -500,7 +460,6 @@ export const App: React.FC = () => {
   const handleRegenerate = () => {
     if (!activeConversation || activeConversation.messages.length === 0) return;
     const msgs = [...activeConversation.messages];
-    // Find last user message
     let lastUserPrompt = '';
     let sliceIndex = msgs.length;
     for (let i = msgs.length - 1; i >= 0; i--) {
@@ -548,11 +507,10 @@ export const App: React.FC = () => {
         onRenameConversation={handleRenameConversation}
         isOpen={sidebarOpen}
         onToggle={() => setSidebarOpen(!sidebarOpen)}
-        onOpenSettings={() => setSettingsOpen(true)}
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        activeModel={settings.model}
-        isNvidiaConfigured={Boolean(backendStatus?.isConfigured || settings.apiKey)}
+        activeModel={ACTIVE_MODEL}
+        isNvidiaConfigured={Boolean(backendStatus?.isConfigured)}
       />
 
       {/* Main Workspace */}
@@ -565,12 +523,8 @@ export const App: React.FC = () => {
           onRenameTitle={(title) => handleRenameConversation(activeConvId, title)}
           sourceWordCount={sourceWordCount}
           onOpenSourceModal={() => setSourceModalOpen(true)}
-          activeModel={settings.model}
-          onSelectModel={(m) => setSettings({ ...settings, model: m })}
-          availableModels={availableModels}
           onExportChat={handleExportFullChat}
           onClearChat={handleClearChat}
-          onOpenSettings={() => setSettingsOpen(true)}
           hasMessages={hasMessages}
         />
 
@@ -586,8 +540,7 @@ export const App: React.FC = () => {
         <div className="messages-container">
           {!hasMessages ? (
             <WelcomeScreen
-              onSelectBenchmark={handleSelectBenchmark}
-              activeModel={settings.model}
+              onOpenSourceModal={() => setSourceModalOpen(true)}
             />
           ) : (
             <div className="messages-inner">
@@ -627,16 +580,6 @@ export const App: React.FC = () => {
         onClose={() => setSourceModalOpen(false)}
         sourceText={sourceMaterial}
         onChangeSourceText={setSourceMaterial}
-      />
-
-      {/* Settings Modal */}
-      <SettingsModal
-        isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        settings={settings}
-        onSaveSettings={setSettings}
-        availableModels={availableModels}
-        isConfiguredInEnv={Boolean(backendStatus?.isConfigured)}
       />
     </div>
   );

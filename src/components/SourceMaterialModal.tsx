@@ -1,6 +1,5 @@
 import React from 'react';
-import { ShieldCheck, X, Trash2, FileText } from 'lucide-react';
-import { SAMPLE_BENCHMARKS } from '../data/presets';
+import { ShieldCheck, X, Trash2 } from 'lucide-react';
 
 interface SourceMaterialModalProps {
   isOpen: boolean;
@@ -40,7 +39,7 @@ export const SourceMaterialModal: React.FC<SourceMaterialModalProps> = ({
             <div>
               <h3 className="modal-title">Source Material Grounding Context</h3>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Factual anchor for Small Language Models to eliminate unsupported claims.
+                Factual anchor for GLM-5.3 Flash to eliminate unsupported claims.
               </p>
             </div>
           </div>
@@ -60,47 +59,7 @@ export const SourceMaterialModal: React.FC<SourceMaterialModalProps> = ({
             color: 'var(--text-secondary)',
             lineHeight: 1.5
           }}>
-            <strong style={{ color: 'var(--accent-emerald)' }}>Research Protocol:</strong> Any factual numbers, dates, benchmarks, or technical claims in the output will be strictly anchored to this source text. The SLM will synthesize natural phrasing while preventing invented statistics.
-          </div>
-
-          {/* Quick preset buttons */}
-          <div>
-            <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-              Load Benchmark Test Document:
-            </label>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.4rem' }}>
-              {SAMPLE_BENCHMARKS.map(bench => (
-                <button
-                  key={bench.id}
-                  type="button"
-                  onClick={() => onChangeSourceText(bench.sourceText)}
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: '6px',
-                    background: 'var(--bg-tertiary)',
-                    border: '1px solid var(--border-subtle)',
-                    color: 'var(--text-secondary)',
-                    fontSize: '0.75rem',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.borderColor = 'var(--accent-emerald)';
-                    e.currentTarget.style.color = 'var(--text-primary)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.borderColor = 'var(--border-subtle)';
-                    e.currentTarget.style.color = 'var(--text-secondary)';
-                  }}
-                >
-                  <FileText size={12} />
-                  <span>{bench.title}</span>
-                </button>
-              ))}
-            </div>
+            <strong style={{ color: 'var(--accent-emerald)' }}>Research Protocol:</strong> Any factual numbers, dates, benchmarks, or technical claims in the output will be strictly anchored to this source text. The model will synthesize natural phrasing while preventing invented statistics.
           </div>
 
           {/* Text Area */}
@@ -113,11 +72,11 @@ export const SourceMaterialModal: React.FC<SourceMaterialModalProps> = ({
             </div>
             <textarea
               className="form-textarea"
-              rows={9}
+              rows={11}
               placeholder="Paste raw research findings, product specifications, whitepaper excerpts, interview transcripts, or release notes here..."
               value={sourceText}
               onChange={e => onChangeSourceText(e.target.value)}
-              style={{ fontSize: '0.85rem', lineHeight: 1.6 }}
+              style={{ fontSize: '0.88rem', lineHeight: 1.6 }}
             />
           </div>
         </div>

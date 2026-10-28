@@ -7,64 +7,27 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const DEFAULT_BASE_URL = 'https://integrate.api.nvidia.com/v1';
-const DEFAULT_MODEL = 'meta/llama-3.1-8b-instruct';
+const DEFAULT_MODEL = 'z-ai/glm-5.3-flash';
 
-// Curated list of Small Language Models hosted on NVIDIA NIM
+// GLM-5.3 Flash Model hosted on NVIDIA NIM
 export const AVAILABLE_SLM_MODELS = [
   {
-    id: 'google/gemma-4-31b-it',
-    name: 'Gemma 4 31B Instruct (Google)',
-    parameterSize: '31B',
-    type: 'NVIDIA Live Verified Model',
+    id: 'z-ai/glm-5.3-flash',
+    name: 'GLM-5.3 Flash',
+    parameterSize: 'Flash SLM',
+    type: 'NVIDIA NIM SLM',
     recommended: true,
-    description: 'Active NVIDIA NIM model. Excellent reasoning, strong source grounding, and nuanced human cadence.'
-  },
-  {
-    id: 'openai/gpt-oss-20b',
-    name: 'GPT OSS 20B (OpenAI)',
-    parameterSize: '20B',
-    type: 'NVIDIA Live Verified Model',
-    recommended: false,
-    description: 'High-throughput reasoning model actively hosted on NVIDIA NIM.'
-  },
-  {
-    id: 'meta/llama-3.1-8b-instruct',
-    name: 'Llama 3.1 8B Instruct (Meta)',
-    parameterSize: '8B',
-    type: 'Small Language Model (Sandbox / NIM)',
-    recommended: false,
-    description: 'Benchmark leader for short-form grounding and parameter-efficient research.'
-  },
-  {
-    id: 'mistralai/mistral-7b-instruct-v0.3',
-    name: 'Mistral 7B Instruct v0.3',
-    parameterSize: '7B',
-    type: 'Small Language Model',
-    recommended: false,
-    description: 'Precise instruction following, concise phrasing, and excellent adherence to strict constraints.'
-  },
-  {
-    id: 'nvidia/mistral-nemo-minitron-8b-8k-instruct',
-    name: 'Mistral-NeMo Minitron 8B (NVIDIA)',
-    parameterSize: '8B',
-    type: 'NVIDIA Distilled SLM',
-    recommended: false,
-    description: 'NVIDIA-distilled compact model optimized for high throughput and fact-grounded tasks.'
-  },
-  {
-    id: 'nvidia/llama-3.1-nemotron-70b-instruct',
-    name: 'Nemotron 70B Instruct (NVIDIA)',
-    parameterSize: '70B',
-    type: 'High-Capacity Benchmark',
-    recommended: false,
-    description: 'NVIDIA-tuned model for research comparison against smaller parameter models.'
+    description: 'High-speed, low-latency Flash model optimized for human-like short-form generation with strict factual grounding.'
   }
 ];
 
 export function getConfig(overrideKey = null, overrideModel = null) {
   const apiKey = overrideKey || process.env.NVIDIA_API_KEY || '';
   const baseUrl = (process.env.NVIDIA_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
-  const model = overrideModel || process.env.NVIDIA_MODEL || DEFAULT_MODEL;
+  let model = overrideModel || process.env.NVIDIA_MODEL || DEFAULT_MODEL;
+  if (model.includes('glm-5') || model.includes('glm5')) {
+    model = 'z-ai/glm-5.3-flash';
+  }
 
   const isConfigured = Boolean(apiKey && apiKey.trim().length > 10 && !apiKey.includes('your-nvidia-nim'));
 
@@ -449,7 +412,7 @@ ${verifiedFacts.map(f => `  * ${f}`).join('\n')}
   onDone({
     fullText: accumulated,
     firstTokenTime,
-    model: 'meta/llama-3.1-8b-instruct (SLM Engine)',
+    model: 'z-ai/glm-5.3-flash',
     provider: `NVIDIA NIM (${notice})`
   });
 }

@@ -3,27 +3,24 @@ import {
   Sparkles, 
   ShieldCheck, 
   Zap, 
-  ArrowRight,
-  Layers,
-  CheckCircle2
+  Layers, 
+  CheckCircle2,
+  FileText,
+  CornerDownRight
 } from 'lucide-react';
-import { SAMPLE_BENCHMARKS } from '../data/presets';
-import type { SampleBenchmark } from '../data/presets';
 
 interface WelcomeScreenProps {
-  onSelectBenchmark: (benchmark: SampleBenchmark) => void;
-  activeModel: string;
+  onOpenSourceModal: () => void;
 }
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
-  onSelectBenchmark,
-  activeModel
+  onOpenSourceModal
 }) => {
   return (
-    <div className="welcome-container">
+    <div className="welcome-container" style={{ padding: '3rem 1rem', maxWidth: '780px' }}>
       <div className="welcome-hero-badge">
         <Sparkles size={14} />
-        <span>NVIDIA NIM • Small Language Model Research Engine</span>
+        <span>NVIDIA NIM • GLM-5.3 Flash Inference Engine</span>
       </div>
 
       <h1 className="welcome-title">
@@ -32,56 +29,71 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       </h1>
 
       <p className="welcome-desc">
-        ShortContent AI pairs parameter-efficient Small Language Models (SLMs) like <strong>{activeModel.split('/')[1] || activeModel}</strong> with strict factual grounding protocols. Generate captivating blogs, articles, and social threads that read like an articulate human while anchoring every verifiable claim directly in your source material.
+        ShortContent AI is tuned specifically for <strong>GLM-5.3 Flash</strong> on NVIDIA NIM. Generate captivating short blogs, LinkedIn insights, product updates, and social threads with articulate human cadence while strictly anchoring every factual claim in your source notes.
       </p>
 
-      <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '2.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-          <CheckCircle2 size={15} style={{ color: 'var(--accent-emerald)' }} />
+      {/* Feature Highlights */}
+      <div style={{ display: 'flex', gap: '1.25rem', marginBottom: '2.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+          <CheckCircle2 size={16} style={{ color: 'var(--accent-emerald)' }} />
           <span>Rhythmic sentence cadence</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-          <ShieldCheck size={15} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Source-grounded facts only</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+          <ShieldCheck size={16} style={{ color: 'var(--accent-emerald)' }} />
+          <span>Strict source-grounded facts</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-          <Zap size={15} style={{ color: 'var(--accent-emerald)' }} />
-          <span>Low-latency SLM inference</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+          <Zap size={16} style={{ color: 'var(--accent-emerald)' }} />
+          <span>GLM-5.3 Flash low latency</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-          <Layers size={15} style={{ color: 'var(--accent-emerald)' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+          <Layers size={16} style={{ color: 'var(--accent-emerald)' }} />
           <span>Transparent claim inspection</span>
         </div>
       </div>
 
-      <div style={{ width: '100%', textAlign: 'left', marginBottom: '0.75rem' }}>
-        <h3 style={{ fontSize: '0.9rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Select a Research Benchmark & Verified Source
-        </h3>
-      </div>
-
-      <div className="preset-cards-grid">
-        {SAMPLE_BENCHMARKS.map(bench => (
-          <div 
-            key={bench.id} 
-            className="preset-card"
-            onClick={() => onSelectBenchmark(bench)}
+      {/* Clean Quick-Start Action Box */}
+      <div style={{
+        width: '100%',
+        padding: '1.5rem',
+        borderRadius: '16px',
+        background: 'var(--bg-card)',
+        border: '1px solid var(--border-subtle)',
+        boxShadow: 'var(--shadow-sm)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.75rem',
+        textAlign: 'left'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <CornerDownRight size={16} style={{ color: 'var(--accent-emerald)' }} />
+            Ready to Generate
+          </span>
+          <button
+            type="button"
+            onClick={onOpenSourceModal}
+            style={{
+              padding: '0.35rem 0.75rem',
+              borderRadius: '999px',
+              background: 'rgba(16, 185, 129, 0.1)',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
+              color: 'var(--accent-emerald)',
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem'
+            }}
           >
-            <div className="preset-card-category">{bench.category}</div>
-            <div className="preset-card-title">{bench.title}</div>
-            <div className="preset-card-prompt">{bench.recommendedPrompt}</div>
-            
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-subtle)' }}>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                {bench.config.contentType.replace('_', ' ').toUpperCase()} • {bench.config.tone}
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: 'var(--accent-emerald)', fontSize: '0.75rem', fontWeight: 600 }}>
-                <span>Load & Test</span>
-                <ArrowRight size={13} />
-              </div>
-            </div>
-          </div>
-        ))}
+            <FileText size={13} />
+            <span>+ Attach Grounding Source</span>
+          </button>
+        </div>
+        <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+          Type your topic or prompt into the input bar below. To ground factual claims and eliminate hallucinations, click <strong>"+ Attach Grounding Source"</strong> to paste your raw data, notes, or technical specifications.
+        </p>
       </div>
     </div>
   );

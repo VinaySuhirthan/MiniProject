@@ -5,11 +5,10 @@ import {
   AlertCircle, 
   Download, 
   Trash2, 
-  Settings, 
   Edit2,
-  Check
+  Check,
+  Zap
 } from 'lucide-react';
-import type { ModelOption } from '../types';
 
 interface TopNavbarProps {
   sidebarOpen: boolean;
@@ -18,12 +17,8 @@ interface TopNavbarProps {
   onRenameTitle: (newTitle: string) => void;
   sourceWordCount: number;
   onOpenSourceModal: () => void;
-  activeModel: string;
-  onSelectModel: (modelId: string) => void;
-  availableModels: ModelOption[];
   onExportChat: () => void;
   onClearChat: () => void;
-  onOpenSettings: () => void;
   hasMessages: boolean;
 }
 
@@ -34,12 +29,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   onRenameTitle,
   sourceWordCount,
   onOpenSourceModal,
-  activeModel,
-  onSelectModel,
-  availableModels,
   onExportChat,
   onClearChat,
-  onOpenSettings,
   hasMessages
 }) => {
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -124,19 +115,23 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           )}
         </button>
 
-        {/* Model Selector */}
-        <select 
-          className="model-select"
-          value={activeModel}
-          onChange={e => onSelectModel(e.target.value)}
-          title="Select NVIDIA NIM Small Language Model"
+        {/* Dedicated Model Badge: GLM-5.3 Flash */}
+        <div 
+          className="nav-badge" 
+          style={{ 
+            fontWeight: 600, 
+            color: 'var(--text-primary)', 
+            border: '1px solid var(--border-medium)', 
+            background: 'var(--bg-tertiary)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.35rem'
+          }}
+          title="Active Model: GLM-5.3 Flash (NVIDIA NIM)"
         >
-          {availableModels.map(m => (
-            <option key={m.id} value={m.id}>
-              {m.name} ({m.parameterSize})
-            </option>
-          ))}
-        </select>
+          <Zap size={13} style={{ color: 'var(--accent-emerald)' }} />
+          <span>GLM-5.3 Flash</span>
+        </div>
 
         {/* Action icons */}
         {hasMessages && (
@@ -149,10 +144,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             </button>
           </>
         )}
-
-        <button className="icon-btn" onClick={onOpenSettings} title="Model & API Settings">
-          <Settings size={16} />
-        </button>
       </div>
     </header>
   );
