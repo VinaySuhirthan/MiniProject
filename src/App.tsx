@@ -182,6 +182,8 @@ export const App: React.FC = () => {
     setConversations(prev => [newConv, ...prev]);
     setActiveConvId(newId);
     setPrompt('');
+    setSourceMaterial('');
+    localStorage.removeItem(STORAGE_KEYS.SOURCE);
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
       setSidebarOpen(false);
     }
@@ -542,8 +544,6 @@ export const App: React.FC = () => {
           onToggleSidebar={() => setSidebarOpen(true)}
           activeTitle={activeConversation?.title || 'New Generation'}
           onRenameTitle={(title) => handleRenameConversation(activeConvId, title)}
-          sourceWordCount={sourceWordCount}
-          onOpenSourceModal={() => setSourceModalOpen(true)}
           onExportChat={handleExportFullChat}
           onClearChat={handleClearChat}
           hasMessages={hasMessages}

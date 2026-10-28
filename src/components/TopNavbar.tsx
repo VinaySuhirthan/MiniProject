@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { 
   PanelLeft, 
-  ShieldCheck, 
-  AlertCircle, 
   Download, 
   Trash2, 
   Edit2,
-  Check,
-  Zap
+  Check
 } from 'lucide-react';
 
 interface TopNavbarProps {
@@ -15,8 +12,6 @@ interface TopNavbarProps {
   onToggleSidebar: () => void;
   activeTitle: string;
   onRenameTitle: (newTitle: string) => void;
-  sourceWordCount: number;
-  onOpenSourceModal: () => void;
   onExportChat: () => void;
   onClearChat: () => void;
   hasMessages: boolean;
@@ -27,8 +22,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   onToggleSidebar,
   activeTitle,
   onRenameTitle,
-  sourceWordCount,
-  onOpenSourceModal,
   onExportChat,
   onClearChat,
   hasMessages
@@ -95,36 +88,22 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       </div>
 
       <div className="top-navbar-right">
-        {/* Source Material Grounding Pill */}
-        <button 
-          className={`nav-badge ${sourceWordCount > 0 ? 'active-source' : ''}`}
-          onClick={onOpenSourceModal}
-          style={{ cursor: 'pointer' }}
-          title={sourceWordCount > 0 ? 'View or update source material' : 'Attach source material for hallucination-free generation'}
-        >
-          {sourceWordCount > 0 ? (
-            <>
-              <ShieldCheck size={14} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
-              <span className="hide-on-mobile">Grounded ({sourceWordCount} words)</span>
-              <span className="show-on-mobile">{sourceWordCount}w Grounded</span>
-            </>
-          ) : (
-            <>
-              <AlertCircle size={14} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
-              <span className="hide-on-mobile">+ Ground with Source</span>
-              <span className="show-on-mobile">+ Source</span>
-            </>
-          )}
-        </button>
-
-        {/* Dedicated Model Badge: GLM-5.3 Flash */}
+        {/* Sleek Humanized & Zero Plagiarism Badge */}
         <div 
-          className="nav-badge model-nav-badge" 
-          title="Active Model: GLM-5.3 Flash (NVIDIA NIM)"
+          className="nav-badge" 
+          style={{ 
+            color: 'var(--accent-emerald)', 
+            border: '1px solid rgba(16, 185, 129, 0.25)', 
+            background: 'rgba(16, 185, 129, 0.08)',
+            fontWeight: 600,
+            fontSize: '0.78rem',
+            letterSpacing: '0.01em',
+            padding: '4px 10px',
+            borderRadius: '20px'
+          }}
+          title="100% Humanized Short-Form Output & Zero Plagiarism"
         >
-          <Zap size={13} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
-          <span className="hide-on-mobile">GLM-5.3 Flash</span>
-          <span className="show-on-mobile">GLM-5.3</span>
+          ✨ 100% Humanized • Zero Plagiarism
         </div>
 
         {/* Action icons */}

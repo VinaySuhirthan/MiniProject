@@ -1,12 +1,8 @@
 import React, { useRef, useEffect } from 'react';
 import { 
   ArrowUp, 
-  Square, 
-  ShieldCheck, 
-  AlertCircle, 
-  Sliders
+  Square
 } from 'lucide-react';
-import type { ContentConfig } from '../types';
 
 interface PromptDockProps {
   prompt: string;
@@ -14,11 +10,11 @@ interface PromptDockProps {
   onSubmit: () => void;
   isGenerating: boolean;
   onStop: () => void;
-  sourceWordCount: number;
-  onOpenSourceModal: () => void;
-  config: ContentConfig;
-  onToggleConfig: () => void;
-  configOpen: boolean;
+  sourceWordCount?: number;
+  onOpenSourceModal?: () => void;
+  config?: any;
+  onToggleConfig?: () => void;
+  configOpen?: boolean;
 }
 
 export const PromptDock: React.FC<PromptDockProps> = ({
@@ -26,12 +22,7 @@ export const PromptDock: React.FC<PromptDockProps> = ({
   onChangePrompt,
   onSubmit,
   isGenerating,
-  onStop,
-  sourceWordCount,
-  onOpenSourceModal,
-  config,
-  onToggleConfig,
-  configOpen
+  onStop
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -55,45 +46,6 @@ export const PromptDock: React.FC<PromptDockProps> = ({
   return (
     <div className="input-dock">
       <div className="input-box-wrapper">
-        {/* Top Pills */}
-        <div className="input-top-pills">
-          <button 
-            type="button" 
-            className={`dock-pill-btn ${sourceWordCount > 0 ? 'active' : ''}`}
-            onClick={onOpenSourceModal}
-            title="Attach or inspect source material to ground factual assertions"
-          >
-            {sourceWordCount > 0 ? (
-              <>
-                <ShieldCheck size={13} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
-                <span className="hide-on-mobile">Grounded ({sourceWordCount} words)</span>
-                <span className="show-on-mobile">{sourceWordCount}w Grounded</span>
-              </>
-            ) : (
-              <>
-                <AlertCircle size={13} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
-                <span className="hide-on-mobile">+ Attach Source Material</span>
-                <span className="show-on-mobile">+ Source</span>
-              </>
-            )}
-          </button>
-
-          <button 
-            type="button" 
-            className={`dock-pill-btn ${configOpen ? 'active' : ''}`}
-            onClick={onToggleConfig}
-            title="Adjust content type, tone, and audience"
-          >
-            <Sliders size={13} style={{ flexShrink: 0 }} />
-            <span className="hide-on-mobile">
-              {config.contentType.replace('_', ' ').toUpperCase()} • {config.tone.split(' ')[0]}
-            </span>
-            <span className="show-on-mobile">
-              {config.contentType.replace('_', ' ').toUpperCase()}
-            </span>
-          </button>
-        </div>
-
         {/* Text Input */}
         <textarea
           ref={textareaRef}
@@ -109,16 +61,9 @@ export const PromptDock: React.FC<PromptDockProps> = ({
         {/* Bottom controls */}
         <div className="input-bottom-controls">
           <div className="input-note">
-            {sourceWordCount > 0 ? (
-              <span style={{ color: 'var(--accent-emerald)' }}>
-                ✓ Strict factual adherence enabled
-              </span>
-            ) : (
-              <>
-                <span className="hide-on-mobile">Provide source material above to prevent hallucinations</span>
-                <span className="show-on-mobile">Attach source to ground facts</span>
-              </>
-            )}
+            <span style={{ color: 'var(--accent-emerald)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              ✨ 100% Humanized • Zero Plagiarism • 4–6 Lines Max
+            </span>
           </div>
 
           <div>
@@ -138,7 +83,7 @@ export const PromptDock: React.FC<PromptDockProps> = ({
                 className="send-btn"
                 onClick={onSubmit}
                 disabled={!prompt.trim()}
-                title="Generate content"
+                title="Generate humanized content"
               >
                 <ArrowUp size={18} strokeWidth={2.5} />
               </button>
