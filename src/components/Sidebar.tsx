@@ -9,7 +9,6 @@ import {
   X, 
   Moon, 
   Sun, 
-  Cpu, 
   PanelLeftClose, 
   MessageSquare 
 } from 'lucide-react';
@@ -40,9 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpen,
   onToggle,
   theme,
-  onToggleTheme,
-  activeModel,
-  isNvidiaConfigured
+  onToggleTheme
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -173,7 +170,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div>
             <div className="brand-title">ShortContent AI</div>
-            <div className="brand-subtitle">NVIDIA NIM • SLM Grounded</div>
           </div>
         </div>
         <button className="icon-btn" onClick={onToggle} title="Collapse Sidebar">
@@ -211,17 +207,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <div className="sidebar-footer">
-        <div className="model-status-pill" title={activeModel}>
-          <div className={`status-dot ${isNvidiaConfigured ? '' : 'sandbox'}`} />
-          <Cpu size={14} style={{ opacity: 0.8 }} />
-          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, fontWeight: 600 }}>
-            GLM-5.3 Flash
-          </span>
-          <span style={{ fontSize: '0.65rem', opacity: 0.7, fontWeight: 700, color: 'var(--accent-emerald)' }}>
-            NVIDIA NIM
-          </span>
-        </div>
-
         <div className="sidebar-footer-actions">
           <button className="footer-btn" onClick={onToggleTheme} title="Toggle Theme" style={{ width: '100%', justifyContent: 'center' }}>
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
