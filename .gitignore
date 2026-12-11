@@ -41,3 +41,41 @@ temp/
 .gitnexus/parse-cache/
 .gitnexus/parsedfile-cache/
 .qodo/
+
+# Packaging Zips & Staging Bundles
+*.zip
+benchmarks/thesis_package/
+benchmarks/upload_bundle/
+
+# Office Lock Files & Old Draft Archives (kept locally, excluded from repo)
+~$*
+research-discovery/archive-drafts/
+research-discovery/*.pdf
+research-discovery/*.docx
+research-discovery/IEEE_Paper_System_Discrepancy_Audit.md
+research-discovery/SKILL.md
+research-discovery/EdgeCascade_*
+research-discovery/edge_cascade_*
+research-discovery/research_ideas_comparative_drafts.md
+research-discovery/technical_intelligence_report.md
+report-artifacts/logs/
+report-artifacts/screenshots/*_hd.png
+
+# Paper-Generation & Draft-Building Scripts (kept locally, excluded from repo)
+scripts/all_60_references.py
+scripts/build_conference_8page.py
+scripts/build_final_report_docx.py
+scripts/build_full_10page_ieee.py
+scripts/build_full_manuscript.py
+scripts/build_humanized_manuscript.py
+scripts/build_ieee_rectified.py
+scripts/generate_extra_hd_figures.py
+scripts/generate_hd_artifacts.py
+scripts/humanize_pipeline_orchestrator.py
+scripts/ieee_37_references.py
+scripts/inspect_pages.py
+scripts/inspect_report_fonts_and_coords.py
+scripts/rectify_archive_ieee.py
+scripts/render_tables_and_figures.py
+scripts/run_real_ablations.py
+scripts/test_condensed_text.py
