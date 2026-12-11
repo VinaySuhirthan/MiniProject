@@ -1,0 +1,21 @@
+# Unlocking Speed: The Role of KV Caches in Transformer Decoding
+
+They are highly effective and powerful but the decoding process can be extremely slow. Kv cache is a key component that can significantly speed up data access by storing the key values. How does it work exactly.
+
+## What is Autoregressive Decoding?
+
+We should briefly recap the autoregressive decoding. These models generate a single line of text. A word is predicted when the previous word in the sequence is the previous word in the sequence. A chain reaction occurs with every prediction influencing all the previous ones. Unless the information is efficiently stored and used there is a slowdown in performance.
+
+## The KV Cache: A Memory Shortcut
+
+The cache is a highly optimized memory structure designed for this purpose. This is how it works.
+
+A transformation combining the key and the value vectors of a series of data elements based on the data element to be processed eg text and images.
+Kv caches these values from previous decoding steps. It does not store all of the original input but only the relevant context information.
+Recompiles all key and value vectors when predicting the next word. Instead it uses the relevant information from the KV cache to quickly access the data and reduce the execution time significantly.
+
+## Why It Matters: Speed and Efficiency
+
+The reduction of redundant computations in the cache significantly accelerates the decoding process. Remember the past as a shortcut. The use of the kv caches allows models to generate text much faster than models without the feature. That makes conversational intelligence feel more like natural human behavior.
+
+In a nutshell kv cache transforms a slow iterative process into a highly efficient one.

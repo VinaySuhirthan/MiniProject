@@ -1,0 +1,20 @@
+Zero trust, secure your remote engineering team!
+More and more people are becoming interested in the idea of working remotely. It's a highly flexible workforce model for engineering teams. But there are significant security concerns that come with this change. You can not rely on traditional perimeter security measures if your team works from home or spread out over various continents. The key to it is zero trust network architecture!
+
+What Is Zero Trust Exactly?
+Never assume and always verify every user device or application, no matter what type of it in other words. Treat any users device as a possible target for attacks. You need continuous authentication/authorization process for all your transactions with systems.
+
+He doesn't even have access to a trusted internal network. Hes getting the worst.
+Your user only has minimum privileges and can only use applications that are absolutely necessary for their work.
+It is monitored & verified continuously whether the activity matches expected behavior or not.
+
+
+ZTNA Security For Remote Engineering Teams!
+One of the critical aspects of ZTN is, in particular its ability to provide essential protection to remote teams.
+
+System has reduced attack surface You can only penetrate into this system by a specific number of potential attackers. A compromised device will severely restrict lateral movement within network.
+Enhanced authentication: There must be multiple options for authentication for every resource to prevent hacker from getting inside the system.
+Remote visibility With ZTNA solutions you could easily find and respond to potentially suspicious activities/devices (even innocent-looking devices).
+Security edge technology of ZTNAs Often, ZTNA is combined with security edge technologies that optimize your remote users but still have strong security controls in place.
+
+By using ZTNA for their teams who work remotely can secure code & IP from cyber attack and also increase productivity by reducing costs.

@@ -1,0 +1,27 @@
+# Reducing Waiting Times: Edge Computing’s Impact on Healthcare IoT
+
+Medics are using the Internet of Things to monitor patients and to monitor the health of their families. It is a challenge that patient care suffers when data volume is too high or transmission delays are too long eg stroke detection or real time surgery guidance. This is where edge computing is a crucial element of accelerating healthcare and reducing latency.
+
+## What is Edge Computing?
+
+A computer system that uses high bandwidth to process data at a slower rate and reduces latency than is possible with traditional computing. This is an approach to processing sensor data directly on devices such as smart watches or even a local gateway in a hospital. Bringing the computational power closer to the source of the data.
+
+## Lowering Latency: The Key Benefit
+
+Traditional cloud computing systems need to be physically and physically located far from each other to be analyzed. It causes a noticeable delay known as latency. In the case of critical healthcare applications even milliseconds are important. An error in the transmission of glucose readings in the cloud may lead to inaccurate alerts and potentially dangerous decisions for patients.
+
+E g reducing the time needed to complete the round trip.
+A computer analyzes data and executes quickly.
+He could then adjust the dose of medication in real time based on a local analysis of the patient s vital signs and not wait for cloud processing.
+
+## Real-World Applications
+
+It is not just theoretical that reduced latency occurs. Its already being used.
+
+Remote Patient Monitoring** provides quick response to a patient who is being treated.
+The robots will monitor and analyze the surgical process in real time to improve precision and safety.
+E emergency responses immediate access to patient data helps first responders respond more efficiently.
+
+
+
+Ultimately a move to edge computing will transform healthcare with faster and more reliable data processing and smarter devices.

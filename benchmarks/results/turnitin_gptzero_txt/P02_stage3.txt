@@ -1,0 +1,12 @@
+The smart way of using large language model locally (even withoout dedicated GPU). till now, if you want to run any large language model like llama 2 or mistral on your machine you have to need dedicated gpu but now things are changing because quantization is here and GGUF 4 bit coding takes the lead with its open source implementation for local intelligence. whats in it for u ? tricky parts of it
+
+What's 4-Bit GGUF Quantization?
+GGUF is a file format that aims to facilitate executing large programs like llama cpp or llama cpp. The term quaternization refers to lowering weight precision, specifically by reducing the number of bits used in floating point values down to just four bits per weight. By doing this model size can be significantly reduced which makes it possible for consumers to use gpu's
+
+Advantages: Why 4-bit?
+tremendous space savings you know how much place a usual 70B could take, thats like clocking in at 16 g of video memory. faster inference - generally faster calculation means faster responses iot is multi task desktop that can be used for running iot apps and also allows users with limited computer resource(ie laptops) to try out the new technologies. **compatibility** ggf is made in such a way that it's easy to integrate into llama cpp or other tools
+
+Drawbacks: What do you lose?
+Lower accuracy- because of lower accuracy. however, quality of 4bit quantization is somewhat inferior as compared to full precision model than full precision models. especially when its about complex tasks we may get slightly less coherent and creative solution. Artifacts due to highly aggressive quantizations but now this thing is also becoming rare with optimized gguf implementations
+
+So basically 4 bit GGUF is a new novel approach of deploying lm locally. It's all about achieving that performance while being resource-friendly, it opens the door for more people to experience these awesome models!

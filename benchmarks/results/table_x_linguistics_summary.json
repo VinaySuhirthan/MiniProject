@@ -1,0 +1,204 @@
+{
+  "summary": {
+    "stage1": {
+      "perplexity_gemma3_4b_c128": {
+        "mean": 4.3696,
+        "sd": 0.6399,
+        "ci95": [
+          3.9729,
+          4.7662
+        ]
+      },
+      "sentence_len_entropy_bits": {
+        "mean": 2.3516,
+        "sd": 0.2182,
+        "ci95": [
+          2.2163,
+          2.4868
+        ]
+      },
+      "punct_entropy_bits": {
+        "mean": 2.2833,
+        "sd": 0.1645,
+        "ci95": [
+          2.1814,
+          2.3853
+        ]
+      }
+    },
+    "stage2": {
+      "perplexity_gemma3_4b_c128": {
+        "mean": 24.5337,
+        "sd": 5.7915,
+        "ci95": [
+          20.944,
+          28.1233
+        ]
+      },
+      "sentence_len_entropy_bits": {
+        "mean": 2.2481,
+        "sd": 0.1511,
+        "ci95": [
+          2.1544,
+          2.3417
+        ]
+      },
+      "punct_entropy_bits": {
+        "mean": 0.7554,
+        "sd": 0.4213,
+        "ci95": [
+          0.4943,
+          1.0165
+        ]
+      }
+    },
+    "stage3": {
+      "perplexity_gemma3_4b_c128": {
+        "mean": 46.7029,
+        "sd": 24.7999,
+        "ci95": [
+          31.3317,
+          62.074
+        ]
+      },
+      "sentence_len_entropy_bits": {
+        "mean": 2.5563,
+        "sd": 0.207,
+        "ci95": [
+          2.428,
+          2.6846
+        ]
+      },
+      "punct_entropy_bits": {
+        "mean": 2.0935,
+        "sd": 0.3946,
+        "ci95": [
+          1.8489,
+          2.338
+        ]
+      }
+    }
+  },
+  "per_prompt": [
+    {
+      "prompt_id": "P01",
+      "stage1_ppl": 3.5909,
+      "stage1_sent_len_entropy_bits": 2.5843,
+      "stage1_punct_entropy_bits": 2.4262,
+      "stage2_ppl": 25.9982,
+      "stage2_sent_len_entropy_bits": 2.4016,
+      "stage2_punct_entropy_bits": 0.9274,
+      "stage3_ppl": 34.6725,
+      "stage3_sent_len_entropy_bits": 2.7028,
+      "stage3_punct_entropy_bits": 1.2207
+    },
+    {
+      "prompt_id": "P02",
+      "stage1_ppl": 4.242,
+      "stage1_sent_len_entropy_bits": 2.2082,
+      "stage1_punct_entropy_bits": 2.4647,
+      "stage2_ppl": 36.9951,
+      "stage2_sent_len_entropy_bits": 2.2921,
+      "stage2_punct_entropy_bits": 1.4604,
+      "stage3_ppl": 75.0211,
+      "stage3_sent_len_entropy_bits": 2.9736,
+      "stage3_punct_entropy_bits": 2.682
+    },
+    {
+      "prompt_id": "P03",
+      "stage1_ppl": 4.3613,
+      "stage1_sent_len_entropy_bits": 2.6556,
+      "stage1_punct_entropy_bits": 2.4444,
+      "stage2_ppl": 27.3869,
+      "stage2_sent_len_entropy_bits": 2.0875,
+      "stage2_punct_entropy_bits": 0.6144,
+      "stage3_ppl": 68.8148,
+      "stage3_sent_len_entropy_bits": 2.3399,
+      "stage3_punct_entropy_bits": 1.9798
+    },
+    {
+      "prompt_id": "P04",
+      "stage1_ppl": 3.6244,
+      "stage1_sent_len_entropy_bits": 2.3908,
+      "stage1_punct_entropy_bits": 2.1235,
+      "stage2_ppl": 17.189,
+      "stage2_sent_len_entropy_bits": 2.1679,
+      "stage2_punct_entropy_bits": 0.7196,
+      "stage3_ppl": 89.2177,
+      "stage3_sent_len_entropy_bits": 2.338,
+      "stage3_punct_entropy_bits": 2.2443
+    },
+    {
+      "prompt_id": "P05",
+      "stage1_ppl": 4.8487,
+      "stage1_sent_len_entropy_bits": 2.3994,
+      "stage1_punct_entropy_bits": 2.2319,
+      "stage2_ppl": 26.866,
+      "stage2_sent_len_entropy_bits": 2.1895,
+      "stage2_punct_entropy_bits": 0.3095,
+      "stage3_ppl": 43.9876,
+      "stage3_sent_len_entropy_bits": 2.585,
+      "stage3_punct_entropy_bits": 2.1536
+    },
+    {
+      "prompt_id": "P06",
+      "stage1_ppl": 4.0751,
+      "stage1_sent_len_entropy_bits": 1.9911,
+      "stage1_punct_entropy_bits": 2.242,
+      "stage2_ppl": 20.842,
+      "stage2_sent_len_entropy_bits": 2.2148,
+      "stage2_punct_entropy_bits": 0.0,
+      "stage3_ppl": 15.4107,
+      "stage3_sent_len_entropy_bits": 2.4232,
+      "stage3_punct_entropy_bits": 1.75
+    },
+    {
+      "prompt_id": "P07",
+      "stage1_ppl": 4.4161,
+      "stage1_sent_len_entropy_bits": 2.0923,
+      "stage1_punct_entropy_bits": 2.2129,
+      "stage2_ppl": 27.4017,
+      "stage2_sent_len_entropy_bits": 2.0441,
+      "stage2_punct_entropy_bits": 0.5917,
+      "stage3_ppl": 47.038,
+      "stage3_sent_len_entropy_bits": 2.7219,
+      "stage3_punct_entropy_bits": 2.2776
+    },
+    {
+      "prompt_id": "P08",
+      "stage1_ppl": 3.901,
+      "stage1_sent_len_entropy_bits": 2.5232,
+      "stage1_punct_entropy_bits": 2.4655,
+      "stage2_ppl": 20.9959,
+      "stage2_sent_len_entropy_bits": 2.4121,
+      "stage2_punct_entropy_bits": 0.7852,
+      "stage3_ppl": 29.3944,
+      "stage3_sent_len_entropy_bits": 2.6416,
+      "stage3_punct_entropy_bits": 2.3148
+    },
+    {
+      "prompt_id": "P09",
+      "stage1_ppl": 5.6101,
+      "stage1_sent_len_entropy_bits": 2.2122,
+      "stage1_punct_entropy_bits": 2.2472,
+      "stage2_ppl": 18.0804,
+      "stage2_sent_len_entropy_bits": 2.5077,
+      "stage2_punct_entropy_bits": 1.2321,
+      "stage3_ppl": 15.0336,
+      "stage3_sent_len_entropy_bits": 2.4651,
+      "stage3_punct_entropy_bits": 2.306
+    },
+    {
+      "prompt_id": "P10",
+      "stage1_ppl": 5.0259,
+      "stage1_sent_len_entropy_bits": 2.4585,
+      "stage1_punct_entropy_bits": 1.9751,
+      "stage2_ppl": 23.5816,
+      "stage2_sent_len_entropy_bits": 2.1632,
+      "stage2_punct_entropy_bits": 0.9133,
+      "stage3_ppl": 48.4385,
+      "stage3_sent_len_entropy_bits": 2.3719,
+      "stage3_punct_entropy_bits": 2.0061
+    }
+  ]
+}

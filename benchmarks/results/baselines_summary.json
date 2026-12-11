@@ -1,0 +1,19 @@
+{
+  "environment_check": {
+    "ollama_installed": false,
+    "ollama_path": null,
+    "ollama_models": null,
+    "accelerate": {
+      "accelerate_version": "1.15.0",
+      "torch_version": "2.15.0+cpu",
+      "torch_cuda_available": false,
+      "note": "PyTorch in backend/.venv is CPU-only (+cpu), so HuggingFace Accelerate cannot offload CUDA layers on this venv without CUDA PyTorch + HF safetensors checkpoints (local models are GGUF)."
+    }
+  },
+  "naive_sequential": {
+    "baseline": "Naive Sequential (via LlamaManager)",
+    "status": "ok",
+    "total_sec": 112.12,
+    "peak_vram_mib": 4477.2
+  }
+}

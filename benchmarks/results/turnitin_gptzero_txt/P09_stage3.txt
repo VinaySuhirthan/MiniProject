@@ -1,0 +1,26 @@
+Keep your api key safe - Best Practices For Your Local Development
+
+One of most important things in your own development environment is to make sure that your api key is secure. Exposing these in your development environment could cause huge security hole in your production code. If by any chance those keys found their way into the production code, it can be a big problem and the situation can go extreme very fast. So how do you keep them safe?
+
+Do not hardcode (seriously!)
+Hardcoding api key into source code is the worst thing you can do. Anyone who has access to your repository will have immediate access to your keys. Treat these as password and avoid writing it in text or even using revision control for those keys.
+
+Use Environmental Variables
+This is a best practice in industry. This is the right way of doing things. Environment by definition are something which can be stored within application, but not part of application code.
+
+Have set of environmental variables that are specific to your api key.
+Cntrol n o o o o o o o o o o o o o o o o o o.
+There's a conventional way on how you setup and manage environment variables. For windows/mac, the system property dialog will come up; for linux or something similar there are tools for it.
+
+Mock Server (for testing purposes only)
+When you test and your main concern is functionality then mock server can be used. It's not necessary to use actual api key in ios. Mock servers are awesome when:
+-   Unit Testing
+Early stage review of features
+Preventing accidental network calls which could leak user data
+
+(Advanced) Use Dedicated Secret Management for Development
+For big organizations/teams, there're dedicated solution like Hashicorp Vault or AWS Secret Manager to manage secrets and keep them secure. It takes more time but it will really boost your security.
+
+
+
+By following these best practices you can greatly minimize the risk of leaking your api keys in local development environment and build strong foundation for securing your applications.

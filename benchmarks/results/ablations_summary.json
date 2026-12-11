@@ -1,0 +1,98 @@
+{
+  "humanizer_ngl_sweep": [
+    {
+      "ngl": 0,
+      "status": "ok",
+      "elapsed_sec": 48.99,
+      "vram_mib": 439.2,
+      "tok_per_sec": 3.91
+    },
+    {
+      "ngl": 8,
+      "status": "ok",
+      "elapsed_sec": 30.7,
+      "vram_mib": 2605.2,
+      "tok_per_sec": 4.44
+    },
+    {
+      "ngl": 16,
+      "status": "ok",
+      "elapsed_sec": 28.14,
+      "vram_mib": 3847.2,
+      "tok_per_sec": 4.85
+    },
+    {
+      "ngl": 20,
+      "status": "ok",
+      "elapsed_sec": 30.79,
+      "vram_mib": 4473.2,
+      "tok_per_sec": 5.22
+    },
+    {
+      "ngl": 24,
+      "status": "ok",
+      "elapsed_sec": 22.85,
+      "vram_mib": 5101.2,
+      "tok_per_sec": 6.0
+    },
+    {
+      "ngl": 32,
+      "status": "ok",
+      "elapsed_sec": 21.01,
+      "vram_mib": 6073.2,
+      "tok_per_sec": 8.48
+    },
+    {
+      "ngl": 40,
+      "status": "ok",
+      "elapsed_sec": 18.87,
+      "vram_mib": 6087.2,
+      "tok_per_sec": 8.87
+    },
+    {
+      "ngl": 48,
+      "status": "ok",
+      "elapsed_sec": 33.32,
+      "vram_mib": 6091.2,
+      "tok_per_sec": 5.43
+    }
+  ],
+  "flan_t5_thread_sweep": [
+    {
+      "threads": 2,
+      "elapsed_sec": 6.61,
+      "vram_mib": 190.7
+    },
+    {
+      "threads": 4,
+      "elapsed_sec": 5.61,
+      "vram_mib": 190.7
+    },
+    {
+      "threads": 8,
+      "elapsed_sec": 5.08,
+      "vram_mib": 190.7
+    },
+    {
+      "threads": 16,
+      "elapsed_sec": 6.23,
+      "vram_mib": 190.7
+    }
+  ],
+  "humanizer_ctx_sweep": [
+    {
+      "ctx": 2048,
+      "ngl": 20,
+      "elapsed_sec": 26.15,
+      "vram_mib": 4205.2,
+      "tok_per_sec": 5.23
+    },
+    {
+      "ctx": 4096,
+      "ngl": 20,
+      "elapsed_sec": 24.6,
+      "vram_mib": 4469.2,
+      "tok_per_sec": 5.34
+    }
+  ]
+}

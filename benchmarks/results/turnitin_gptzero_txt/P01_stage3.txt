@@ -1,0 +1,24 @@
+Reduce Wait Time The Role of Edge Computing in Healthcare IoT
+
+Medics are leveraging the Internet of Things to track their patients health as well as family members health monitoring. However, there is an issue when it comes to patient care if there is too much data or latency issues for example stroke detection real time surgery guidance. This is where edge computing plays a critical role in speeding up healthcare and lowering latency.
+
+What is Edge Computing?
+Edge computing refers to the concept of processing sensor data on devices like smart watches or even local gateway within hospital at lower speed but high bandwidth computer system that will reduce latency compared to traditional computing methods. Processing closer to the source of data.
+
+Reducing Latency: The Game Changer
+In traditional cloud computing systems, it's necessary for them to be physically far apart in order to analyze. This results in a noticeable delay called latency. In healthcare especially critical applications even milliseconds count. If there is an error while transmitting glucose readings in cloud this could result in incorrect alerts and potentially dangerous decisions for patients.
+
+E g lower the time taken for round trip
+Computer analyzing data running fast
+He can adjust real time medication dosage based on local analysis of patient's vital signs instead of waiting for cloud processing.
+
+Real World Applications
+We are not just talking about reducing latency theoretically it is already happening.
+
+Remote Patient Monitoring** Quick response to a patient being treated.
+Robots will monitor and analyze surgical process in real time to improve precision and safety.
+E emergency responses Quick access to patient data allows first responders to respond more efficiently.
+
+
+
+In the end, shifting towards edge computing will revolutionize healthcare by enabling quicker, reliable data processing with smarter devices.

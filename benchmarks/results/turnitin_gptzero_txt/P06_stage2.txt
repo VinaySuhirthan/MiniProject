@@ -1,0 +1,21 @@
+# Reducing Cold Start Latency in Serverless APIs
+
+The initial delay when a serverless function is first used is often referred to as cold start. Its a common problem but theres a way to minimize its effect and keep the APIs up and running. Practical strategies are listed below.
+
+## Understanding the Problem
+
+What causes cold start and how do you prevent it. If the function is not used in a long time the cloud provider closes the execution environment to reduce costs. The environment must be created again and this takes time resulting in latency.
+
+## Practical Mitigation Techniques
+
+Keeping the function size small can reduce the initialization time of the function. Simplify your code to reduce complexity. The function should start quickly preferably within a maximum of 50 MB.
+A function that can be immediately reloaded with a warm set of instances for faster response times. It costs a little but it reduces cold start ups where predictable traffic is expected. Other platforms offer similar solutions.
+Keeping your functions active and prevent them from being shut down by pinging them using simple HTTP requests. Please be aware of the costs.
+Ie avoid a large download size or complicated initialization process by minimizing external library dependencies. If possible consider lighter alternatives.
+
+## Monitoring & Testing
+
+Track the time required to start the cloud using the cloud provider monitoring tools to measure the duration of cold start.
+Simulate load a simulated load test on the application to identify specific triggers for the application to start.
+
+The cold start latency and smoother experience for users is significantly reduced by implementing these strategies and consistently monitoring their performance.

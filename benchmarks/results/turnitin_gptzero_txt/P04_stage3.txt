@@ -1,0 +1,16 @@
+SQLite Vs PostgreSql- Which is the best Database for your early stage Saas ? 
+Selecting right database is one of most important decision which you should take when it comes to any project especially if its an early stage application. This can make huge difference in performance and scalability part of your application. Lets see how sqlite vs postgressql clunky, complex PostgreSql DB Vs clunky , simple sqlite db
+
+Lets understand the options
+File based database for small organizations Very easy to setup server process. Everything is just one file. Simpler & efficient approach especially when data size is smaller. 
+PostgresQL open source relational database management system Postgresql is much more than a Database solution where we can store/retrieve data and provide graphical user interface so that you can query / report.
+
+What are key considerations for your saas application?
+Lets summarize pros & cons of new db for SaaS apps! 
+Scalability- That's huge advantage in postgresql . PostgreSQL will be able to handle more request /concurrent connection as your users are increasing. SQLite is just on the edge now!. 
+If you plan to do lot of complex operations or fancy query optimization etc. Go and buy postgreSQL!! Purposefully, sqlite has very limited features set!
+SQLite- You can easily start with small team , little data and get going... Super fast but might have some issues when your application is evolving (simplicity) 
+Open source for both. No license fees to pay.
+
+Recommendation:
+Mostly people should go with postgreSQL as best choice for majority of early stage saas apps. Rather than SQLite which gives ease of using at the start and creating database easily. PostgreSQL can give you secure/scalable environment when your business & users are growing. Dont under estimate how important is to get right foundation which can actually grow with you!

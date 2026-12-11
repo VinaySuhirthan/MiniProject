@@ -1,0 +1,30 @@
+# Safeguarding Your API Keys: Best Practices for Local Development
+
+Especially when you build and test in your own environment security of your API key is essential. Leaving these keys open in the development environment can lead to a serious security breach in production code and the problem can quickly escalate to an extreme if the keys reach the production code. How can you protect them.
+
+## Avoid Hardcoding – Seriously!
+
+Coding the API key directly in the source code is the worst practice. Those keys can be immediately obtained from anyone who accesses your repository. Instead use them as a password. Do not write them in plain text or put them in revision control.
+
+## Utilize Environment Variables
+
+This is the industry standard and its the right one. Environments can be stored in an application by definition and are not part of the application code.
+
+A set of environmental variables which is unique to your API key.
+Cntrol n o o o o o o o o o o o o o o o o o o o.
+A standard way to set up and manage environment variables. The system property dialog is displayed on windows and macs and on linux and other similar tools.
+
+## Use Mock Servers for Testing
+
+Use mock servers for testing only if the main focus is on functionality. Ios does not require a real api key. They’re fantastic for:
+-   Unit testing.
+A review of features at the early stage.
+A prevents accidental network calls that could expose user information.
+
+## Dedicated Development Secrets Management (Advanced)
+
+Dedicated secret management solutions such as HashiCorp Vault or the AWS Secret Manager are available for larger organizations and teams. These tools are used to secure and control sensitive information. They take longer to set up but significantly improve security.
+
+
+
+Using these best practices you can significantly reduce the risk of exposing your API keys during local development and build a stronger foundation for secure applications.

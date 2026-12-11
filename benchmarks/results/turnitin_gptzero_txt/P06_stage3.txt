@@ -1,0 +1,18 @@
+Lowering Cold Start Latency in Serverless APIs
+
+Cold start is commonly used to describe the initial delay experienced when running a serverless function for the first time. Although this issue is common there are methods to reduce its impact and maintain the operation of the APIs continuously. We will discuss some practical approaches below.
+
+Understanding The Issue
+What causes cold start? How can it be avoided? When there's been no use of the function for an extended period, the cloud provider may shut down the execution environment in order to save costs. This process involves recreating the environment which takes time and leads to latency due to cold start.
+
+Practical Techniques For Mitigating
+Lowering function size: Decreasing initialization time for your function is possible by reducing its size. Try to streamline your code as much as you can to simplify it. Aim for a quick startup, ideally no larger than 50 MB maximum.
+Warm reloading function: This enables the immediate reloading of your function with warm instances ready so that response times are faster. Although there's a small cost involved this helps in minimizing cold start ups especially when predictable traffic is expected. Similar options exist on different platforms.
+Keeping functions alive: By pinging your functions using basic HTTP requests, you can prevent them from being shut down and remain active. Don't forget about costs though!
+
+Reduce external library dependencies: To avoid having a large download size or complex initialization process, try to minimize the number of external library dependencies if possible. If available opt for something lighter.
+
+Monitoring & Testing
+Use cloud provider monitoring tools to monitor the time it takes to start up your cloud and measure cold start duration. Perform simulated load test on your application: Run a simulated load test on your application to determine specific triggers that cause the application to start.
+
+By employing these strategies, we can significantly lower cold start latency and provide users with a smoother experience while continuously monitoring their performance.
