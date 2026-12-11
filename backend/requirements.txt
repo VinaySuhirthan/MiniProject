@@ -10,4 +10,5 @@ protobuf>=4.25.0
 gguf>=0.10.0
 numpy>=1.26.0
 accelerate>=0.28.0
+nvidia-ml-py>=12.535.0
 
