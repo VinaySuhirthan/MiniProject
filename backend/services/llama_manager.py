@@ -6,6 +6,15 @@ import subprocess
 import logging
 import requests
 import shutil
+import ctypes
+from contextlib import contextmanager
+
+try:
+    import pynvml
+    _HAS_PYNVML = True
+except ImportError:
+    pynvml = None
+    _HAS_PYNVML = False
 
 logger = logging.getLogger("llama_manager")
 logger.setLevel(logging.INFO)
@@ -25,14 +34,117 @@ LLAMA_SERVER_EXE = os.path.join(RUNTIME_DIR, f"llama-server{EXECUTABLE_SUFFIX}")
 LLAMA_CLI_EXE = os.path.join(RUNTIME_DIR, f"llama-cli{EXECUTABLE_SUFFIX}")
 LLAMA_COMPLETION_EXE = os.path.join(RUNTIME_DIR, f"llama-completion{EXECUTABLE_SUFFIX}")
 
+class _WindowsNamedMutex:
+    """Cross-process Windows named mutex (Global\\EdgeCascade_VRAM_Lock)."""
+
+    WAIT_OBJECT_0 = 0x00000000
+    WAIT_ABANDONED = 0x00000080
+    ERROR_ACCESS_DENIED = 5
+
+    def __init__(self, name: str = r"Global\EdgeCascade_VRAM_Lock", timeout_ms: int = 300_000):
+        self.name = name
+        self.timeout_ms = timeout_ms
+        self._handle = None
+        self.active_name = None
+
+    def acquire(self) -> None:
+        if os.name != "nt":
+            return
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        handle = kernel32.CreateMutexW(None, False, self.name)
+        err = ctypes.get_last_error()
+        if not handle and err == self.ERROR_ACCESS_DENIED:
+            fallback_name = self.name.replace("Global\\", "Local\\")
+            handle = kernel32.CreateMutexW(None, False, fallback_name)
+            self.active_name = fallback_name
+        else:
+            self.active_name = self.name
+
+        if not handle:
+            raise OSError(f"Failed to create Windows named mutex {self.name} (err={ctypes.get_last_error()})")
+
+        self._handle = handle
+        wait_res = kernel32.WaitForSingleObject(self._handle, self.timeout_ms)
+        if wait_res not in (self.WAIT_OBJECT_0, self.WAIT_ABANDONED):
+            kernel32.CloseHandle(self._handle)
+            self._handle = None
+            raise TimeoutError(f"Timed out waiting for OS mutex {self.active_name} (code={wait_res})")
+
+    def release(self) -> None:
+        if os.name != "nt" or not self._handle:
+            return
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        try:
+            kernel32.ReleaseMutex(self._handle)
+        finally:
+            kernel32.CloseHandle(self._handle)
+            self._handle = None
+
+
 class LlamaManager:
     def __init__(self):
         self._lock = asyncio.Lock()
+        self._os_mutex = _WindowsNamedMutex()
         self._server_process: subprocess.Popen | None = None
         self._current_model_path: str | None = None
         self._current_model_name: str | None = None
         self._server_port: int = 8080
         self._server_host: str = "127.0.0.1"
+        self._nvml_initialized: bool = False
+        self._nvml_handle = None
+        self._idle_vram_mib: float | None = None
+        self._init_nvml()
+
+    def _init_nvml(self) -> None:
+        if not _HAS_PYNVML:
+            return
+        try:
+            pynvml.nvmlInit()
+            self._nvml_handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            self._nvml_initialized = True
+            mem = pynvml.nvmlDeviceGetMemoryInfo(self._nvml_handle)
+            self._idle_vram_mib = round(mem.used / (1024 * 1024), 1)
+        except Exception as e:
+            logger.warning(f"NVML initialization failed, falling back to fixed settle delay: {e}")
+            self._nvml_initialized = False
+
+    def _get_vram_used_mib(self) -> float | None:
+        if self._nvml_initialized and self._nvml_handle is not None:
+            try:
+                mem = pynvml.nvmlDeviceGetMemoryInfo(self._nvml_handle)
+                return round(mem.used / (1024 * 1024), 1)
+            except Exception:
+                return None
+        return None
+
+    def _wait_for_vram_reclaim(self, poll_interval_s: float = 0.05, timeout_s: float = 2.0) -> float:
+        """Poll NVML every 50 ms until VRAM returns near idle baseline (capped at 2.0 s)."""
+        start = time.perf_counter()
+        if not self._nvml_initialized:
+            time.sleep(1.0)
+            return round((time.perf_counter() - start) * 1000.0, 1)
+
+        baseline = self._idle_vram_mib if self._idle_vram_mib is not None else 256.0
+        target_mib = baseline + 32.0
+
+        while True:
+            used_mib = self._get_vram_used_mib()
+            elapsed = time.perf_counter() - start
+            if used_mib is not None and used_mib <= target_mib:
+                logger.info(f"NVML VRAM reclaimed to {used_mib:.1f} MiB (baseline {baseline:.1f} MiB) in {elapsed*1000:.1f} ms")
+                return round(elapsed * 1000.0, 1)
+            if elapsed >= timeout_s:
+                logger.warning(f"NVML VRAM reclaim reached {timeout_s:.1f}s timeout cap (current={used_mib} MiB, target<={target_mib:.1f} MiB)")
+                return round(elapsed * 1000.0, 1)
+            time.sleep(poll_interval_s)
+
+    @contextmanager
+    def _acquire_os_mutex(self):
+        self._os_mutex.acquire()
+        try:
+            yield
+        finally:
+            self._os_mutex.release()
 
     @property
     def current_model(self) -> str | None:
@@ -51,7 +163,8 @@ class LlamaManager:
 
     async def unload(self):
         async with self._lock:
-            self._stop_server_sync()
+            with self._acquire_os_mutex():
+                self._stop_server_sync()
 
     def _stop_server_sync(self):
         if self._server_process:
@@ -82,24 +195,28 @@ class LlamaManager:
         self._server_process = None
         self._current_model_path = None
         self._current_model_name = None
-        time.sleep(1.0) # Grace period for GPU driver to reclaim memory
+        self._wait_for_vram_reclaim(poll_interval_s=0.05, timeout_s=2.0)
         logger.info("Model unloaded successfully. VRAM freed.")
 
-    async def ensure_server(self, model_name: str, model_path: str, ngl: int = 99, ctx: int = 4096) -> str:
+    async def ensure_server(self, model_name: str, model_path: str, ngl: int = 99, ctx: int = 4096, threads: int | None = None) -> str:
         """
         Ensures llama-server is running with the specified model.
         If another model is loaded, unloads it first.
         """
         async with self._lock:
+            with self._acquire_os_mutex():
+                return await self._ensure_server_locked(model_name, model_path, ngl, ctx, threads)
+
+    async def _ensure_server_locked(self, model_name: str, model_path: str, ngl: int = 99, ctx: int = 4096, threads: int | None = None) -> str:
             if not os.path.exists(model_path):
                 raise FileNotFoundError(f"Model file not found: {model_path}")
             if not os.path.exists(LLAMA_SERVER_EXE):
                 raise FileNotFoundError(f"llama-server executable not found: {LLAMA_SERVER_EXE}")
 
             # If already running the requested model and responding
-            if (self._server_process and 
-                self._server_process.poll() is None and 
-                self._current_model_path == model_path and 
+            if (self._server_process and
+                self._server_process.poll() is None and
+                self._current_model_path == model_path and
                 self.is_server_ready()):
                 logger.info(f"Reusing already running server for model: {model_name}")
                 return f"http://{self._server_host}:{self._server_port}"
@@ -126,6 +243,8 @@ class LlamaManager:
                 "--host", self._server_host,
                 "--log-disable"
             ]
+            if threads is not None and threads > 0:
+                cmd.extend(["-t", str(threads)])
 
             self._server_process = subprocess.Popen(
                 cmd,
@@ -163,48 +282,61 @@ class LlamaManager:
             logger.info(f"llama-server is ready on http://{self._server_host}:{self._server_port} for [{model_name}]")
             return f"http://{self._server_host}:{self._server_port}"
 
-    async def run_cli_inference(self, model_name: str, model_path: str, prompt: str, max_tokens: int = 512, temp: float = 0.7, ngl: int = 0) -> str:
+    async def run_cli_inference(
+        self,
+        model_name: str,
+        model_path: str,
+        prompt: str,
+        max_tokens: int = 512,
+        temp: float = 0.7,
+        ngl: int = 0,
+        threads: int = 16,
+        unload_server_first: bool = True,
+    ) -> str:
         """
         Runs inference using llama-completion/llama-cli for encoder-decoder models (like FLAN-T5).
-        Unloads any running server first to ensure single-model memory constraint.
+        Unloads any running server first when unload_server_first=True to ensure single-model memory constraint.
         """
         async with self._lock:
-            # Enforce mutual exclusion: unload any active server before running CLI
-            self._stop_server_sync()
+            with self._acquire_os_mutex():
+                if unload_server_first or (self._server_process and self._server_process.poll() is None):
+                    self._stop_server_sync()
 
-            if not os.path.exists(model_path):
-                raise FileNotFoundError(f"Model file not found: {model_path}")
-            
-            bin_exe = LLAMA_COMPLETION_EXE if os.path.exists(LLAMA_COMPLETION_EXE) else LLAMA_CLI_EXE
-            if not os.path.exists(bin_exe):
-                raise FileNotFoundError(f"llama inference executable not found: {bin_exe}")
+                if not os.path.exists(model_path):
+                    raise FileNotFoundError(f"Model file not found: {model_path}")
 
-            logger.info(f"Running inference on [{model_name}] via {os.path.basename(bin_exe)}...")
-            start_time = time.time()
+                bin_exe = LLAMA_COMPLETION_EXE if os.path.exists(LLAMA_COMPLETION_EXE) else LLAMA_CLI_EXE
+                if not os.path.exists(bin_exe):
+                    raise FileNotFoundError(f"llama inference executable not found: {bin_exe}")
 
-            env = os.environ.copy()
-            env["PATH"] = RUNTIME_DIR + os.pathsep + env.get("PATH", "")
+                logger.info(f"Running inference on [{model_name}] via {os.path.basename(bin_exe)} (t={threads})...")
+                start_time = time.time()
 
-            if bin_exe == LLAMA_COMPLETION_EXE:
-                cmd = [
-                    bin_exe,
-                    "-m", model_path,
-                    "-p", prompt,
-                    "-n", str(max_tokens),
-                    "--temp", str(temp),
-                    "-ngl", str(ngl)
-                ]
-            else:
-                cmd = [
-                    bin_exe,
-                    "-m", model_path,
-                    "-p", prompt,
-                    "-n", str(max_tokens),
-                    "--temp", str(temp),
-                    "-ngl", str(ngl),
-                    "--single-turn",
-                    "--simple-io"
-                ]
+                env = os.environ.copy()
+                env["PATH"] = RUNTIME_DIR + os.pathsep + env.get("PATH", "")
+
+                if bin_exe == LLAMA_COMPLETION_EXE:
+                    cmd = [
+                        bin_exe,
+                        "-m", model_path,
+                        "-p", prompt,
+                        "-n", str(max_tokens),
+                        "--temp", str(temp),
+                        "-ngl", str(ngl),
+                        "-t", str(threads),
+                    ]
+                else:
+                    cmd = [
+                        bin_exe,
+                        "-m", model_path,
+                        "-p", prompt,
+                        "-n", str(max_tokens),
+                        "--temp", str(temp),
+                        "-ngl", str(ngl),
+                        "-t", str(threads),
+                        "--single-turn",
+                        "--simple-io"
+                    ]
 
             process = await asyncio.create_subprocess_exec(
                 *cmd,

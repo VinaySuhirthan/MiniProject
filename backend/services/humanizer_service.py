@@ -50,7 +50,13 @@ class HumanizerService:
             return os.path.getsize(self.model_path) / (1024 * 1024)
         return 0.0
 
-    async def humanize(self, draft_text: str) -> dict:
+    async def humanize(
+        self,
+        draft_text: str,
+        ngl: int = 20,
+        ctx: int = 4096,
+        threads: int | None = None,
+    ) -> dict:
         """
         Stage 3: Natural writing refinement using Humanizer 12B.
         Follows the model's exact prompt format.
@@ -65,22 +71,23 @@ class HumanizerService:
         full_prompt = f"{instr}\n\n{draft_text.strip()}{sep}"
 
         start_time = time.time()
-        logger.info("Ensuring Humanizer-12B server is running with CPU/GPU hybrid offload (ngl=20)...")
+        logger.info(f"Ensuring Humanizer-12B server is running with CPU/GPU hybrid offload (ngl={ngl}, ctx={ctx})...")
 
         # RTX 3050 6GB VRAM + 16GB RAM: ngl=20 uses ~4.2GB VRAM, remaining layers in RAM
         base_url = await llama_manager.ensure_server(
             model_name=self.model_name,
             model_path=self.model_path,
-            ngl=20,
-            ctx=4096
+            ngl=ngl,
+            ctx=ctx,
+            threads=threads,
         )
 
         logger.info("Calling llama-server completion API for Humanizer-12B...")
-        # Reserve room for the completion in the model's 4k context.  This is
+        # Reserve room for the completion in the model's context.  This is
         # deliberately a hard, visible limit rather than silently losing the
         # end of a long draft.
         prompt_tokens_estimate = max(1, len(full_prompt) // 4)
-        available_output_tokens = 4096 - prompt_tokens_estimate - 256
+        available_output_tokens = ctx - prompt_tokens_estimate - 256
         if available_output_tokens < 128:
             raise ValueError("Draft is too long to refine in one pass. Split it into smaller sections first.")
 
@@ -100,6 +107,7 @@ class HumanizerService:
 
         data = resp.json()
         raw_content = data.get("content", "").strip()
+        timings = data.get("timings", {})
 
         # Clean up any trailing markers
         if "### Rewritten:" in raw_content:
@@ -112,7 +120,14 @@ class HumanizerService:
             "stage": "Humanizer 12B Refined Content",
             "model": "humanizer-12b-Q4_K_M.gguf",
             "content": raw_content,
-            "inference_time_sec": round(elapsed, 2)
+            "inference_time_sec": round(elapsed, 2),
+            "timings": {
+                "predicted_n": timings.get("predicted_n"),
+                "prompt_n": timings.get("prompt_n"),
+                "predicted_ms": timings.get("predicted_ms"),
+                "prompt_ms": timings.get("prompt_ms"),
+                "predicted_per_second": round(timings["predicted_per_second"], 2) if timings.get("predicted_per_second") is not None else None,
+            },
         }
 
 humanizer_service = HumanizerService()

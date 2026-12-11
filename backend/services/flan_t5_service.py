@@ -11,8 +11,9 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MODELS_DIR = os.path.join(ROOT_DIR, "models", "flan-t5")
 
 class FlanT5Service:
-    def __init__(self):
+    def __init__(self, threads: int | None = None):
         self.model_name = "FLAN-T5-Large-Paraphraser"
+        self.threads = threads or int(os.getenv("FLAN_T5_THREADS", "16"))
 
     def get_model_path(self) -> str | None:
         q4_path = os.path.join(MODELS_DIR, "flan-t5-large-paraphraser-Q4_K_M.gguf")
@@ -37,7 +38,27 @@ class FlanT5Service:
             return os.path.getsize(p) / (1024 * 1024)
         return 0.0
 
-    async def paraphrase_chunk(self, model_path: str, chunk: str) -> str:
+    @staticmethod
+    def _restore_terminal_punctuation(source: str, rewritten: str) -> str:
+        """Preserve terminal sentence punctuation when Q4_K_M FLAN-T5 omits it."""
+        src = source.strip()
+        out = rewritten.strip()
+        if not out:
+            return src
+        if out[-1] in ".!?":
+            return out
+        if src and src[-1] in ".!?":
+            out = out.rstrip(",;:")
+            return f"{out}{src[-1]}"
+        return f"{out}."
+
+    async def paraphrase_chunk(
+        self,
+        model_path: str,
+        chunk: str,
+        threads: int | None = None,
+        unload_server_first: bool = False,
+    ) -> str:
         """
         Runs inference on a sentence or clause using llama-completion.
         Follows official alykassem/FLAN-T5-Paraphraser documentation: 'Paraphrase: <text>'
@@ -52,7 +73,9 @@ class FlanT5Service:
             prompt=prompt,
             max_tokens=max_tokens,
             temp=0.7,
-            ngl=0 # Run on CPU or hybrid safely for encoder-decoder
+            ngl=0, # Run on CPU or hybrid safely for encoder-decoder
+            threads=threads or self.threads,
+            unload_server_first=unload_server_first,
         )
 
         cleaned = raw_output.strip()
@@ -61,9 +84,10 @@ class FlanT5Service:
             cleaned = cleaned.split(":", 1)[1].strip()
         if cleaned.startswith("###"):
             cleaned = cleaned.split("###")[0].strip()
+        cleaned = self._restore_terminal_punctuation(chunk, cleaned)
         return cleaned if cleaned else chunk.strip()
 
-    async def restructure(self, text: str) -> dict:
+    async def restructure(self, text: str, threads: int | None = None) -> dict:
         """
         Stage 2: Restructures and paraphrases content using the exact fine-tuned FLAN-T5 model.
         Processes sentences to guarantee maximum structural variation (no plagiarism),
@@ -73,8 +97,13 @@ class FlanT5Service:
         if not model_path:
             raise FileNotFoundError("FLAN-T5-Paraphraser GGUF model is not available. Please run conversion first.")
 
+        active_threads = threads or self.threads
         start_time = time.time()
-        logger.info(f"Starting FLAN-T5 Paraphraser restructuring on {len(text)} characters...")
+        logger.info(f"Starting FLAN-T5 Paraphraser restructuring on {len(text)} characters (threads={active_threads})...")
+
+        # Unload any active llama-server once before Stage 2 rather than between every sentence
+        if llama_manager.current_model is not None:
+            await llama_manager.unload()
 
         paragraphs = text.split("\n")
         restructured_paragraphs = []
@@ -92,7 +121,12 @@ class FlanT5Service:
             for s in sentences:
                 s_clean = s.strip()
                 if len(s_clean.split()) >= 4:
-                    rephrased = await self.paraphrase_chunk(model_path, s_clean)
+                    rephrased = await self.paraphrase_chunk(
+                        model_path,
+                        s_clean,
+                        threads=active_threads,
+                        unload_server_first=False,
+                    )
                     # Preserve sentence capitalization
                     if rephrased and len(rephrased) > 1:
                         rephrased = rephrased[0].upper() + rephrased[1:]
@@ -110,7 +144,8 @@ class FlanT5Service:
             "stage": "FLAN-T5 Restructured Content",
             "model": os.path.basename(model_path),
             "content": final_content,
-            "inference_time_sec": round(elapsed, 2)
+            "inference_time_sec": round(elapsed, 2),
+            "threads": active_threads,
         }
 
 flan_t5_service = FlanT5Service()

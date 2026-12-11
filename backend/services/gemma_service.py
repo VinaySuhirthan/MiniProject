@@ -30,7 +30,15 @@ class GemmaService:
             return os.path.getsize(self.model_path) / (1024 * 1024)
         return 0.0
 
-    async def generate(self, prompt: str, content_type: str = "Blog", content_length: str = "Medium") -> dict:
+    async def generate(
+        self,
+        prompt: str,
+        content_type: str = "Blog",
+        content_length: str = "Medium",
+        ngl: int = 99,
+        ctx: int = 4096,
+        threads: int | None = None,
+    ) -> dict:
         """
         Stage 1: Generates initial content from user prompt using Gemma 3 4B.
         """
@@ -82,15 +90,16 @@ class GemmaService:
         base_url = await llama_manager.ensure_server(
             model_name=self.model_name,
             model_path=self.model_path,
-            ngl=99,
-            ctx=4096
+            ngl=ngl,
+            ctx=ctx,
+            threads=threads,
         )
 
         logger.info(f"Calling llama-server completion API for Gemma...")
-        # Keep prompt plus output inside the 4k context window.  Without this
+        # Keep prompt plus output inside the configured context window.  Without this
         # guard, a long user prompt can lead to a truncated or failed response.
         prompt_tokens_estimate = max(1, len(formatted_prompt) // 4)
-        available_output_tokens = 4096 - prompt_tokens_estimate - 256
+        available_output_tokens = ctx - prompt_tokens_estimate - 256
         if available_output_tokens < 128:
             raise ValueError("Prompt is too long for this model context. Please use fewer than about 14,000 characters.")
 
@@ -112,6 +121,7 @@ class GemmaService:
 
         data = resp.json()
         generated_text = data.get("content", "").strip()
+        timings = data.get("timings", {})
         elapsed = time.time() - start_time
 
         logger.info(f"Gemma generation completed in {elapsed:.2f}s ({len(generated_text)} chars)")
@@ -121,7 +131,14 @@ class GemmaService:
             "content": generated_text,
             "inference_time_sec": round(elapsed, 2),
             "content_type": content_type,
-            "content_length": content_length
+            "content_length": content_length,
+            "timings": {
+                "predicted_n": timings.get("predicted_n"),
+                "prompt_n": timings.get("prompt_n"),
+                "predicted_ms": timings.get("predicted_ms"),
+                "prompt_ms": timings.get("prompt_ms"),
+                "predicted_per_second": round(timings["predicted_per_second"], 2) if timings.get("predicted_per_second") is not None else None,
+            },
         }
 
 gemma_service = GemmaService()
